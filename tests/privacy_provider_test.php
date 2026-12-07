@@ -140,7 +140,7 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
                     array_keys($DB->get_columns($table)),
                     array_keys($items[$table]->get_privacy_fields()),
                     ['id']
-                    )
+                )
             );
             $this->assertSame(
                 [],
@@ -226,7 +226,7 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
                 \core_user::get_user($tagged->id),
                 'plagiarism_docguard',
                 [$act['context']->id]
-                )
+            )
         );
         $this->assertFalse($DB->record_exists('plagiarism_docguard_sec', ['id' => $secid]));
         $this->assertTrue($DB->record_exists('plagiarism_docguard_sub', ['id' => $subid]));
@@ -361,8 +361,11 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
             . 'the privacy registry and they are the evidence a student would contest.'
         );
         foreach (['evidence', 'questions', 'provenance'] as $part) {
-            $this->assertStringContainsString($part, $code,
-                'The export must reach the ' . $part . ' held in analysisjson.');
+            $this->assertStringContainsString(
+                $part,
+                $code,
+                'The export must reach the ' . $part . ' held in analysisjson.'
+            );
         }
 
         /*
@@ -384,11 +387,14 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
         );
         $declared = $matches[1];
         foreach (['authenticity', 'verbatim', 'verification question'] as $needed) {
-            $this->assertStringContainsStringIgnoringCase($needed, $declared,
+            $this->assertStringContainsStringIgnoringCase(
+                $needed,
+                $declared,
                 'The privacy registry entry for analysisjson must describe the authenticity '
                 . 'findings, the verbatim quoting of the student\'s writing, and the '
                 . 'verification questions. Under-declaring here is a statement to a regulator '
-                . 'that is not true.');
+                . 'that is not true.'
+            );
         }
     }
 
@@ -466,9 +472,12 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
             ->get_data([get_string('pluginname', 'plagiarism_docguard')]);
         $exported = $data->submissions[0];
 
-        $this->assertArrayHasKey('authenticity', $exported,
+        $this->assertArrayHasKey(
+            'authenticity',
+            $exported,
             'The authenticity findings must be exported: they are declared in the privacy '
-            . 'registry, and they are what a student contesting a referral needs to see.');
+            . 'registry, and they are what a student contesting a referral needs to see.'
+        );
         $auth = $exported['authenticity'];
         $this->assertNotNull($auth);
 
@@ -477,9 +486,11 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
 
         // The quoted passage of the student's own writing is the evidence against them, which
         // makes it the single most important thing in this export.
-        $this->assertContains('…My answer Certainly! Here is a response…',
+        $this->assertContains(
+            '…My answer Certainly! Here is a response…',
             array_column($auth['findings'], 'your_text'),
-            'The evidence quoted from the student\'s writing must be disclosed to them.');
+            'The evidence quoted from the student\'s writing must be disclosed to them.'
+        );
 
         $this->assertSame('A Student', $auth['document_metadata']['creator']);
         $this->assertSame('3', $auth['document_metadata']['editing_minutes']);
@@ -521,9 +532,11 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
             ->get_data([get_string('pluginname', 'plagiarism_docguard')]);
 
         $this->assertArrayHasKey('authenticity', $data->submissions[0]);
-        $this->assertNull($data->submissions[0]['authenticity'],
+        $this->assertNull(
+            $data->submissions[0]['authenticity'],
             'A row with no findings must export null, not an empty structure that would read '
-            . 'as "checked, nothing found".');
+            . 'as "checked, nothing found".'
+        );
     }
 
     /**
@@ -586,21 +599,21 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
             $DB->count_records(
                 'plagiarism_docguard_sub',
                 ['contextid' => $target['context']->id]
-                )
+            )
         );
         $this->assertSame(
             0,
             $DB->count_records(
                 'plagiarism_docguard_sec',
                 ['cmid' => $target['cm']->id]
-                )
+            )
         );
         $this->assertSame(
             1,
             $DB->count_records(
                 'plagiarism_docguard_sub',
                 ['contextid' => $keep['context']->id]
-                )
+            )
         );
         $this->assertSame(1, $DB->count_records('plagiarism_docguard_sec', ['subid' => $keepsub]));
     }
@@ -729,7 +742,7 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
                 \context_course::instance($act['course']->id),
                 'plagiarism_docguard',
                 [$user->id]
-                )
+            )
         );
         $this->assertSame(1, $DB->count_records('plagiarism_docguard_sub'));
         $this->assertSame(1, $DB->count_records('plagiarism_docguard_sec'));
@@ -862,7 +875,7 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
             $DB->count_records(
                 'plagiarism_docguard_sec',
                 ['subid' => $written->id]
-                )
+            )
         );
 
         $contextids = provider::get_contexts_for_userid($student->id)->get_contextids();
@@ -879,7 +892,7 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
                 \core_user::get_user($student->id),
                 'plagiarism_docguard',
                 [$act['context']->id]
-                )
+            )
         );
         $this->assertSame(0, $DB->count_records('plagiarism_docguard_sub'));
         $this->assertSame(0, $DB->count_records('plagiarism_docguard_sec'));

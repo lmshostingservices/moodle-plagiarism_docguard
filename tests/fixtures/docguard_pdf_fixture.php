@@ -37,13 +37,10 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Assembles minimal single-purpose PDF files for the extractor tests.
  */
 class docguard_pdf_fixture {
-
     /** @var array<int, string> Object bodies, keyed by object number. */
     private $objects = [];
 
@@ -160,7 +157,7 @@ class docguard_pdf_fixture {
     /**
      * A ToUnicode CMap mapping single-byte codes to characters, as a subset font does.
      *
-     * @param array<int, string> $map Code => the character it means.
+     * @param array $map Code => the character it means.
      * @param int $codebytes 1 or 2, written into the codespacerange.
      * @return string The CMap program.
      */
@@ -220,7 +217,7 @@ class docguard_pdf_fixture {
      * Encode text as hex codes against a code => character map, for a Tj operator.
      *
      * @param string $text The text to encode.
-     * @param array<int, string> $map The font's code => character map.
+     * @param array $map The font's code => character map.
      * @param int $codebytes 1 or 2 bytes per code.
      * @return string Hex digits.
      */

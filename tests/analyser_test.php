@@ -31,7 +31,6 @@ namespace plagiarism_docguard;
  * @covers     \plagiarism_docguard\analyser
  */
 final class analyser_test extends \advanced_testcase {
-
     /**
      * Risk scores and the band each one falls into.
      *
@@ -96,10 +95,16 @@ final class analyser_test extends \advanced_testcase {
          * the test set was a human second-language student. The key is retained and always
          * empty so stored rows and report code keep one shape.
          */
-        $this->assertSame([], $result['signals'],
-            'No style signals are computed; the key exists only to keep one row shape.');
-        $this->assertSame(0, $result['riskscore'],
-            'A section carries no score. The submission score is copy evidence.');
+        $this->assertSame(
+            [],
+            $result['signals'],
+            'No style signals are computed; the key exists only to keep one row shape.'
+        );
+        $this->assertSame(
+            0,
+            $result['riskscore'],
+            'A section carries no score. The submission score is copy evidence.'
+        );
     }
 
     /**
@@ -188,10 +193,16 @@ final class analyser_test extends \advanced_testcase {
         // And the comparison must actually have produced a match, or nothing was proved.
         $this->assertNotEmpty($matches, 'identical text must match, or this test is vacuous');
         $this->assertSame($first, (int)$matches[0]['subid']);
-        $this->assertNotSame('', trim((string)$matches[0]['fullname']),
-            'fullname() must return a usable name');
-        $this->assertNotSame('Unknown', $matches[0]['fullname'],
-            'the user record must have been found');
+        $this->assertNotSame(
+            '',
+            trim((string)$matches[0]['fullname']),
+            'fullname() must return a usable name'
+        );
+        $this->assertNotSame(
+            'Unknown',
+            $matches[0]['fullname'],
+            'the user record must have been found'
+        );
     }
 
     /**
@@ -283,16 +294,24 @@ final class analyser_test extends \advanced_testcase {
          */
         $raw = question_parser::jaccard_sets(
             question_parser::bigram_set(
-                question_parser::normalise_for_similarity($sheet . $answers['dana'])),
+                question_parser::normalise_for_similarity($sheet . $answers['dana'])
+            ),
             question_parser::bigram_set(
-                question_parser::normalise_for_similarity($sheet . $answers['mariam']))
+                question_parser::normalise_for_similarity($sheet . $answers['mariam'])
+            )
         );
-        $this->assertGreaterThan(analyser::S12_REPORT_THRESHOLD, $raw,
-            'Fixture must be a false match before the template is removed.');
+        $this->assertGreaterThan(
+            analyser::S12_REPORT_THRESHOLD,
+            $raw,
+            'Fixture must be a false match before the template is removed.'
+        );
 
         foreach ($subs as $who => [$subid, $norm]) {
-            $this->assertSame([], analyser::cross_student_similarity($subid, $cmid, $norm),
-                $who . ' wrote their own answer and must not be reported against anyone.');
+            $this->assertSame(
+                [],
+                analyser::cross_student_similarity($subid, $cmid, $norm),
+                $who . ' wrote their own answer and must not be reported against anyone.'
+            );
         }
 
         // And the real copier, arriving fourth, must still be caught through the template.
@@ -304,11 +323,17 @@ final class analyser_test extends \advanced_testcase {
         [$lukeid, $lukenorm] = $mk('luke', $sheet . $luke);
 
         $matches = analyser::cross_student_similarity($lukeid, $cmid, $lukenorm);
-        $this->assertCount(1, $matches,
-            'The copier must match exactly one submission: the one he copied.');
+        $this->assertCount(
+            1,
+            $matches,
+            'The copier must match exactly one submission: the one he copied.'
+        );
         $this->assertSame($subs['dana'][0], (int)$matches[0]['subid']);
-        $this->assertGreaterThan(analyser::BAND_HIGH / 100, (float)$matches[0]['similarity'],
-            'Subtracting the template must not soften a real copy.');
+        $this->assertGreaterThan(
+            analyser::BAND_HIGH / 100,
+            (float)$matches[0]['similarity'],
+            'Subtracting the template must not soften a real copy.'
+        );
         $this->assertDebuggingNotCalled();
     }
 
@@ -358,16 +383,24 @@ final class analyser_test extends \advanced_testcase {
         [$firstid, $firstnorm] = $add(
             'I knock on the door and wait to be invited in before I enter a resident room. '
             . 'I close the curtain and keep them covered with a towel while I help them wash. '
-            . 'I ask what they want to wear instead of choosing something for them myself.');
+            . 'I ask what they want to wear instead of choosing something for them myself.'
+        );
         [$secondid, $secondnorm] = $add(
             'Before personal care I explain what I am about to do and check the person agrees. '
             . 'I shut the bathroom door so nobody walks in and I let them wash themselves '
-            . 'wherever they are able to. I write up what assistance was needed afterwards.');
+            . 'wherever they are able to. I write up what assistance was needed afterwards.'
+        );
 
-        $this->assertSame([], analyser::cross_student_similarity($secondid, $cmid, $secondnorm),
-            'With two submissions the template cannot be identified, so nothing is reported.');
-        $this->assertSame([], analyser::cross_student_similarity($firstid, $cmid, $firstnorm),
-            'Neither direction may report a pair below the cohort floor.');
+        $this->assertSame(
+            [],
+            analyser::cross_student_similarity($secondid, $cmid, $secondnorm),
+            'With two submissions the template cannot be identified, so nothing is reported.'
+        );
+        $this->assertSame(
+            [],
+            analyser::cross_student_similarity($firstid, $cmid, $firstnorm),
+            'Neither direction may report a pair below the cohort floor.'
+        );
 
         // The third submission identifies the template, and the first two stay unreported -
         // now because they are genuinely dissimilar, rather than because counting stopped.
@@ -375,8 +408,11 @@ final class analyser_test extends \advanced_testcase {
             . 'and tell the registered nurse at handover so it can be followed up properly. '
             . 'Dignity of risk means the person can make a choice I would not make myself.');
 
-        $this->assertSame([], analyser::cross_student_similarity($secondid, $cmid, $secondnorm),
-            'Three independent answers on one template must still produce no matches.');
+        $this->assertSame(
+            [],
+            analyser::cross_student_similarity($secondid, $cmid, $secondnorm),
+            'Three independent answers on one template must still produce no matches.'
+        );
         $this->assertDebuggingNotCalled();
     }
 }

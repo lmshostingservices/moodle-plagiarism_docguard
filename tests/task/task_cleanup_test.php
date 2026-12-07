@@ -20,7 +20,7 @@ defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 require_once($CFG->dirroot . '/plagiarism/docguard/lib.php');
-require_once(__DIR__ . '/fixtures/docguard_test_helper.php');
+require_once(__DIR__ . '/../fixtures/docguard_test_helper.php');
 
 /**
  * Integration tests for the nightly retention task.
@@ -91,7 +91,7 @@ final class task_cleanup_test extends \advanced_testcase {
                 'plagiarism_docguard_sec',
                 'section_text',
                 ['subid' => $young]
-                )
+            )
         );
         $this->assertStringContainsString('2 submission record(s) and 2 section record(s)', $output);
     }
@@ -143,7 +143,7 @@ final class task_cleanup_test extends \advanced_testcase {
                 'plagiarism_docguard_sec',
                 'section_text',
                 ['subid' => $subid]
-                )
+            )
         );
     }
 

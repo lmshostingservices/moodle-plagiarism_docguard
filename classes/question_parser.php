@@ -168,8 +168,8 @@ class question_parser {
         // LOWERCASE word. The anchor alone was never enough, because line wrapping turns
         // mid-sentence text into start-of-line text:
         //
-        //     "The duty on workers is set out in
-        //      Section 28 of the Act, which is the part that applies to me."
+        // "The duty on workers is set out in
+        // Section 28 of the Act, which is the part that applies to me."
         //
         // "Section 28" starts its own line, so it opened a new section - and because a
         // section runs until the next marker, it also SEVERED the answer it was part of.
@@ -190,11 +190,11 @@ class question_parser {
         // works. Written the obvious way - `(\d+)[\s:.\-)]*(?![a-z])` - the guard is
         // worthless, and in two separate ways:
         //
-        //  - `[\s:.\-)]*` backtracks. On "Question 1 of 3" it first consumes the space,
-        //    the lookahead sees "o" and fails, so PCRE gives the space back; the lookahead
-        //    then sees the space itself, which is not a lowercase letter, and SUCCEEDS.
-        //  - `(\d+)` backtracks too. On "Section 28 of" the capture shrinks from "28" to
-        //    "2", the lookahead lands on "8", and succeeds the same way.
+        // - `[\s:.\-)]*` backtracks. On "Question 1 of 3" it first consumes the space,
+        // the lookahead sees "o" and fails, so PCRE gives the space back; the lookahead
+        // then sees the space itself, which is not a lowercase letter, and SUCCEEDS.
+        // - `(\d+)` backtracks too. On "Section 28 of" the capture shrinks from "28" to
+        // "2", the lookahead lands on "8", and succeeds the same way.
         //
         // Both were measured: with greedy quantifiers the pattern matched all 23 test
         // lines, prose and headings alike, so the guard may as well not have been there.

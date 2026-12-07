@@ -307,7 +307,8 @@ function xmldb_plagiarism_docguard_upgrade($oldversion) {
             $dgapikey = (string)(get_config('plagiarism_docguard', 'apikey') ?: '');
             $configured = ($dgsiteid !== '' && $dgapikey !== '')
                 || (!empty(
-                    get_config('local_aiconfig', 'siteid'))
+                    get_config('local_aiconfig', 'siteid')
+                )
                         && !empty(get_config('local_aiconfig', 'apikey'))
                 );
             set_config('enabled', $configured ? 1 : 0, 'plagiarism_docguard');
@@ -1046,7 +1047,7 @@ function xmldb_plagiarism_docguard_upgrade($oldversion) {
                  * inflated number is displayed in the window before that happens.
                  */
                 $DB->execute(
-                    "UPDATE {" . $sub . "}
+                    "UPDATE {plagiarism_docguard_sub}
                         SET status = :pending, overall_riskscore = 0, overall_risklevel = :low
                       WHERE status = :status AND analysisjson IS NOT NULL AND $ismodel2",
                     $params + ['pending' => 'pending', 'low' => 'low']
@@ -1260,7 +1261,7 @@ function xmldb_plagiarism_docguard_upgrade($oldversion) {
          *    through docguard_delete_module() and docguard_set_groupmode(), which choose at
          *    runtime via class_exists(). Nothing is suppressed and no warning is asserted away.
          *
-         * 2. Twenty-nine PHPUnit deprecations: doc-comment metadata (@covers, @dataProvider)
+         * 2. Twenty-nine PHPUnit deprecations: doc-comment metadata (covers, dataProvider)
          *    will not be supported in PHPUnit 12. The fix is PHP attributes, and attributes
          *    need PHPUnit 10 or later. Moodle 4.4 and 4.5 ship PHPUnit 9.6, which ignores them
          *    entirely - converting now would stop the data providers running on the two oldest
@@ -1355,6 +1356,12 @@ function xmldb_plagiarism_docguard_upgrade($oldversion) {
          * under 1.2.5 in the CHANGELOG is what this release contains.
          */
         upgrade_plugin_savepoint(true, 2026102800, 'plagiarism', 'docguard');
+    }
+
+    if ($oldversion < 2026120700) {
+        // V1.2.7: code-quality release. No schema or data change; the savepoint matches the
+        // version number, as version.php requires for every bump.
+        upgrade_plugin_savepoint(true, 2026120700, 'plagiarism', 'docguard');
     }
 
     return true;

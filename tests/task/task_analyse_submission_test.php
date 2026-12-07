@@ -20,7 +20,7 @@ defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 require_once($CFG->dirroot . '/mod/assign/locallib.php');
-require_once(__DIR__ . '/fixtures/docguard_test_helper.php');
+require_once(__DIR__ . '/../fixtures/docguard_test_helper.php');
 
 /**
  * Tests for the analyse_submission adhoc task.

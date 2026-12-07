@@ -441,8 +441,11 @@ if (empty($sections)) {
             echo '<p style="background:#fffbeb;border-left:3px solid #f59e0b;'
                 . 'padding:0.55rem 0.8rem;margin:0.4rem 0;font-size:0.84rem;'
                 . 'color:#78350f;line-height:1.55;">'
-                . get_string('nosignalsquoted', 'plagiarism_docguard',
-                    (int)($dgscope['excluded'] ?? 0))
+                . get_string(
+                    'nosignalsquoted',
+                    'plagiarism_docguard',
+                    (int)($dgscope['excluded'] ?? 0)
+                )
                 . '</p>';
         }
 
@@ -476,7 +479,7 @@ if (strlen((string)$sub->normtext) > 100) {
             array_filter(
                 $similar,
                 fn($m) => isset($dgallowedids[(int)$m['userid']])
-                )
+            )
         );
     }
 

@@ -34,7 +34,6 @@ require_once($CFG->dirroot . '/plagiarism/docguard/classes/authenticity.php');
  * @covers     \plagiarism_docguard\authenticity
  */
 final class authenticity_test extends \advanced_testcase {
-
     /**
      * Real-looking honest submissions, including second-language writing.
      *
@@ -145,8 +144,11 @@ final class authenticity_test extends \advanced_testcase {
         ];
 
         foreach ($frames as $frame) {
-            $this->assertSame([], authenticity::legislation_references($frame),
-                'Correctly cited Act reported as a finding: ' . $frame);
+            $this->assertSame(
+                [],
+                authenticity::legislation_references($frame),
+                'Correctly cited Act reported as a finding: ' . $frame
+            );
         }
 
         /*
@@ -185,15 +187,27 @@ final class authenticity_test extends \advanced_testcase {
             fn($l) => !preg_match('~^\s*(\*|//|/\*)~', $l)
         ));
 
-        $this->assertMatchesRegularExpression('/catch\s*\(\s*\\\\Throwable/', $code,
-            'The provenance read must catch Throwable, not just Exception.');
-        $this->assertMatchesRegularExpression('/catch[^{]*\{(?:[^{}]|\{[^{}]*\})*return\s+\$empty\s*;/s', $code,
+        $this->assertMatchesRegularExpression(
+            '/catch\s*\(\s*\\\\Throwable/',
+            $code,
+            'The provenance read must catch Throwable, not just Exception.'
+        );
+        $this->assertMatchesRegularExpression(
+            '/catch[^{]*\{(?:[^{}]|\{[^{}]*\})*return\s+\$empty\s*;/s',
+            $code,
             'The catch block must RETURN the empty result. Rethrowing would turn an unreadable '
-            . 'metadata field into a failed submission.');
-        $this->assertStringNotContainsString('throw $e', $code,
-            'A provenance failure must never propagate.');
-        $this->assertStringContainsString('@unlink($tmpfile)', $code,
-            'The temporary copy must be removed whatever happens.');
+            . 'metadata field into a failed submission.'
+        );
+        $this->assertStringNotContainsString(
+            'throw $e',
+            $code,
+            'A provenance failure must never propagate.'
+        );
+        $this->assertStringContainsString(
+            '@unlink($tmpfile)',
+            $code,
+            'The temporary copy must be removed whatever happens.'
+        );
     }
 
     /**
@@ -209,8 +223,11 @@ final class authenticity_test extends \advanced_testcase {
         $this->assertCount(1, $findings);
         $this->assertSame('reference_wrong_year', $findings[0]['check']);
         $this->assertSame(authenticity::SEVERITY_STRONG, $findings[0]['severity']);
-        $this->assertStringContainsString('2011', $findings[0]['expected'],
-            'The finding must tell the trainer which years do exist.');
+        $this->assertStringContainsString(
+            '2011',
+            $findings[0]['expected'],
+            'The finding must tell the trainer which years do exist.'
+        );
     }
 
     /**
@@ -232,9 +249,12 @@ final class authenticity_test extends \advanced_testcase {
         $this->assertSame('reference_unrecognised', $findings[0]['check']);
         $this->assertSame(authenticity::SEVERITY_NOTABLE, $findings[0]['severity']);
         foreach (['fabricat', 'invent', 'fake', 'false', 'made up'] as $forbidden) {
-            $this->assertStringNotContainsStringIgnoringCase($forbidden, $findings[0]['label'],
+            $this->assertStringNotContainsStringIgnoringCase(
+                $forbidden,
+                $findings[0]['label'],
                 'An unrecognised reference must not be labelled as fabricated: the registry is '
-                . 'not the statute book.');
+                . 'not the statute book.'
+            );
         }
     }
 
@@ -258,8 +278,10 @@ final class authenticity_test extends \advanced_testcase {
             $findings = authenticity::assistant_artefacts($case);
             $this->assertNotEmpty($findings, 'Missed an assistant artefact: ' . $case);
             $this->assertSame(authenticity::SEVERITY_STRONG, $findings[0]['severity']);
-            $this->assertNotEmpty($findings[0]['evidence'],
-                'Every finding must quote its surrounding text so a trainer can read it in place.');
+            $this->assertNotEmpty(
+                $findings[0]['evidence'],
+                'Every finding must quote its surrounding text so a trainer can read it in place.'
+            );
         }
     }
 
@@ -281,13 +303,19 @@ final class authenticity_test extends \advanced_testcase {
         $this->assertNotEmpty($findings);
 
         $labels = array_column($findings, 'label');
-        $this->assertSame($labels, array_unique($labels),
+        $this->assertSame(
+            $labels,
+            array_unique($labels),
             'One finding per KIND of markdown. Twelve bold spans are one observation about the '
-            . 'document, not twelve concerns.');
+            . 'document, not twelve concerns.'
+        );
 
         foreach ($findings as $finding) {
-            $this->assertSame(authenticity::SEVERITY_NOTABLE, $finding['severity'],
-                'Markdown must never be a strong finding: honest drafting produces it.');
+            $this->assertSame(
+                authenticity::SEVERITY_NOTABLE,
+                $finding['severity'],
+                'Markdown must never be a strong finding: honest drafting produces it.'
+            );
         }
 
         $bold = array_values(array_filter($findings, fn($f) => $f['label'] === 'markdown bold'));
@@ -303,8 +331,11 @@ final class authenticity_test extends \advanced_testcase {
     public function test_hyphen_bullets_are_not_treated_as_markdown(): void {
         $text = "I check three things:\n- the temperature\n- the labels\n- the hand wash station\n";
 
-        $this->assertSame([], authenticity::markdown_contamination($text),
-            'Hyphen bullets are ordinary typing and must never be flagged.');
+        $this->assertSame(
+            [],
+            authenticity::markdown_contamination($text),
+            'Hyphen bullets are ordinary typing and must never be flagged.'
+        );
     }
 
     /**
@@ -322,9 +353,11 @@ final class authenticity_test extends \advanced_testcase {
      * @return void
      */
     public function test_no_unit_code_format_check_is_reintroduced(): void {
-        $this->assertFalse(method_exists(authenticity::class, 'malformed_unit_codes'),
+        $this->assertFalse(
+            method_exists(authenticity::class, 'malformed_unit_codes'),
             'A unit-code format check cannot be made to work by pattern alone. It rejected '
-            . 'SITXFSA005, a real code, and widening it makes it vacuous.');
+            . 'SITXFSA005, a real code, and widening it makes it vacuous.'
+        );
 
         // And real codes must pass through the full check set untouched.
         $this->assertSame([], authenticity::text_findings(
@@ -351,8 +384,11 @@ final class authenticity_test extends \advanced_testcase {
         );
         $tally = authenticity::tally($findings);
 
-        $this->assertSame(['strong', 'notable', 'context'], array_keys($tally),
-            'The tally is three counts and nothing else.');
+        $this->assertSame(
+            ['strong', 'notable', 'context'],
+            array_keys($tally),
+            'The tally is three counts and nothing else.'
+        );
         foreach ($tally as $value) {
             $this->assertIsInt($value, 'Counts, not weights.');
         }
@@ -363,10 +399,13 @@ final class authenticity_test extends \advanced_testcase {
             fn($l) => !preg_match('~^\s*(\*|//|/\*)~', $l)
         ));
         foreach (['riskscore', 'risklevel', 'confidence', 'probability', 'percent'] as $forbidden) {
-            $this->assertStringNotContainsStringIgnoringCase($forbidden, $code,
+            $this->assertStringNotContainsStringIgnoringCase(
+                $forbidden,
+                $code,
                 'The authenticity checks must not produce a score, a band or a probability. '
                 . '(Comments are stripped before this check: guards in this plugin have '
-                . 'matched their own explanatory comments four times.)');
+                . 'matched their own explanatory comments four times.)'
+            );
         }
     }
 
@@ -389,12 +428,17 @@ final class authenticity_test extends \advanced_testcase {
             fn($l) => !preg_match('~^\s*(\*|//|/\*)~', $l)
         ));
 
-        foreach (['sentence_length', 'sentencelength', 'avg_sentence', 'type_token', 'ttr',
+        foreach (
+            ['sentence_length', 'sentencelength', 'avg_sentence', 'type_token', 'ttr',
                   'burstiness', 'perplexity', 'readability', 'flesch', 'passive_voice',
-                  'vocab_richness', 'lexical_diversity'] as $forbidden) {
-            $this->assertStringNotContainsStringIgnoringCase($forbidden, $code,
+                  'vocab_richness', 'lexical_diversity'] as $forbidden
+        ) {
+            $this->assertStringNotContainsStringIgnoringCase(
+                $forbidden,
+                $code,
                 $forbidden . ' is a writing-style measure. These were measured and do not '
-                . 'separate AI from human writing at assessment-answer length.');
+                . 'separate AI from human writing at assessment-answer length.'
+            );
         }
     }
 
@@ -416,8 +460,11 @@ final class authenticity_test extends \advanced_testcase {
             $this->assertNotEmpty($question['basis'], 'Each question must say what it was drawn from.');
         }
         $joined = implode(' ', array_column($questions, 'question'));
-        $this->assertStringContainsString('reasonably practicable', $joined,
-            'A term the learner used should be put back to them.');
+        $this->assertStringContainsString(
+            'reasonably practicable',
+            $joined,
+            'A term the learner used should be put back to them.'
+        );
 
         // Even a submission with nothing to hook onto must yield the general question.
         $bare = authenticity::verification_questions('I did the job and it was fine.');
@@ -453,17 +500,25 @@ final class authenticity_test extends \advanced_testcase {
         $questions = authenticity::verification_questions($submission);
         $joined = implode(' ', array_column($questions, 'question'));
 
-        foreach (['ASSESSMENT COVER SHEET', 'Registered Training Organisation',
+        foreach (
+            ['ASSESSMENT COVER SHEET', 'Registered Training Organisation',
                   'Instructions to the student', 'Student ID', 'I declare that this assessment',
-                  'Assessment task 1 of 3'] as $boilerplate) {
-            $this->assertStringNotContainsString($boilerplate, $joined,
-                'A verification question quoted the assessment template: ' . $boilerplate);
+                  'Assessment task 1 of 3'] as $boilerplate
+        ) {
+            $this->assertStringNotContainsString(
+                $boilerplate,
+                $joined,
+                'A verification question quoted the assessment template: ' . $boilerplate
+            );
         }
 
         // And it must still find the learner's own sentence to read back.
-        $this->assertStringContainsString('cool room', $joined,
+        $this->assertStringContainsString(
+            'cool room',
+            $joined,
             'The question should quote the learner\'s own account, which is what the template '
-            . 'did not supply.');
+            . 'did not supply.'
+        );
     }
 
     /**
@@ -489,8 +544,10 @@ final class authenticity_test extends \advanced_testcase {
         $broken = $dir . '/broken.docx';
         file_put_contents($broken, 'not a zip');
         $result = authenticity::provenance($broken, 'broken.docx', 300);
-        $this->assertFalse($result['available'],
-            'An unreadable container must report no data rather than raising.');
+        $this->assertFalse(
+            $result['available'],
+            'An unreadable container must report no data rather than raising.'
+        );
 
         // A missing file.
         $result = authenticity::provenance($dir . '/absent.docx', 'absent.docx', 300);
@@ -511,11 +568,14 @@ final class authenticity_test extends \advanced_testcase {
 
         $zip = new \ZipArchive();
         $zip->open($path, \ZipArchive::CREATE);
-        $zip->addFromString('docProps/app.xml',
+        $zip->addFromString(
+            'docProps/app.xml',
             '<?xml version="1.0"?><Properties><TotalTime>2</TotalTime>'
             . '<Application>Microsoft Office Word</Application><AppVersion>16.0000</AppVersion>'
-            . '</Properties>');
-        $zip->addFromString('docProps/core.xml',
+            . '</Properties>'
+        );
+        $zip->addFromString(
+            'docProps/core.xml',
             '<?xml version="1.0"?><cp:coreProperties '
             . 'xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
             . 'xmlns:dc="http://purl.org/dc/elements/1.1/" '
@@ -524,7 +584,8 @@ final class authenticity_test extends \advanced_testcase {
             . '<cp:revision>1</cp:revision>'
             . '<dcterms:created>2026-10-14T09:00:00Z</dcterms:created>'
             . '<dcterms:modified>2026-10-14T09:00:30Z</dcterms:modified>'
-            . '</cp:coreProperties>');
+            . '</cp:coreProperties>'
+        );
         $zip->addFromString('word/document.xml', '<w:document/>');
         $zip->close();
 
@@ -542,9 +603,12 @@ final class authenticity_test extends \advanced_testcase {
         $this->assertContains('created and last saved by different names', $labels);
 
         foreach ($result['findings'] as $finding) {
-            $this->assertSame(authenticity::SEVERITY_CONTEXT, $finding['severity'],
+            $this->assertSame(
+                authenticity::SEVERITY_CONTEXT,
+                $finding['severity'],
                 'Provenance is context only. It says how the file was assembled, never who '
-                . 'wrote the words.');
+                . 'wrote the words.'
+            );
         }
     }
 
@@ -562,14 +626,18 @@ final class authenticity_test extends \advanced_testcase {
      * @return void
      */
     public function test_editing_time_threshold_is_transcription_speed(): void {
-        $this->assertSame(60, authenticity::COMPOSITION_WPM_CEILING,
+        $this->assertSame(
+            60,
+            authenticity::COMPOSITION_WPM_CEILING,
             'Changing this changes who gets looked at. 60 wpm is copy-typing; composition is '
-            . '15-25. Set below copy-typing and honest learners who draft on paper get flagged.');
+            . '15-25. Set below copy-typing and honest learners who draft on paper get flagged.'
+        );
 
         $fire = new \ReflectionMethod(authenticity::class, 'provenance_findings');
         $fire->setAccessible(true);
         $labels = static fn(array $fields, int $words) => array_column(
-            $fire->invoke(null, $fields, $words), 'label'
+            $fire->invoke(null, $fields, $words),
+            'label'
         );
         $needle = 'recorded editing time is short for the length';
 
@@ -602,19 +670,26 @@ final class authenticity_test extends \advanced_testcase {
         $path = make_request_directory() . '/short.docx';
         $zip = new \ZipArchive();
         $zip->open($path, \ZipArchive::CREATE);
-        $zip->addFromString('docProps/app.xml',
-            '<?xml version="1.0"?><Properties><TotalTime>0</TotalTime></Properties>');
-        $zip->addFromString('docProps/core.xml',
+        $zip->addFromString(
+            'docProps/app.xml',
+            '<?xml version="1.0"?><Properties><TotalTime>0</TotalTime></Properties>'
+        );
+        $zip->addFromString(
+            'docProps/core.xml',
             '<?xml version="1.0"?><cp:coreProperties '
             . 'xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties">'
-            . '<cp:revision>1</cp:revision></cp:coreProperties>');
+            . '<cp:revision>1</cp:revision></cp:coreProperties>'
+        );
         $zip->close();
 
         $result = authenticity::provenance($path, 'short.docx', 40);
 
         $this->assertTrue($result['available'], 'The fields are still read and shown.');
-        $this->assertSame([], $result['findings'],
-            'A 40-word answer written in under a minute is not a finding.');
+        $this->assertSame(
+            [],
+            $result['findings'],
+            'A 40-word answer written in under a minute is not a finding.'
+        );
     }
 
     /**
@@ -626,7 +701,7 @@ final class authenticity_test extends \advanced_testcase {
         $sorted = authenticity::sort_findings([
             ['severity' => authenticity::SEVERITY_CONTEXT, 'offset' => 10],
             ['severity' => authenticity::SEVERITY_NOTABLE, 'offset' => 500],
-            ['severity' => authenticity::SEVERITY_STRONG,  'offset' => 900],
+            ['severity' => authenticity::SEVERITY_STRONG, 'offset' => 900],
             ['severity' => authenticity::SEVERITY_NOTABLE, 'offset' => 20],
         ]);
 
@@ -679,11 +754,16 @@ final class authenticity_test extends \advanced_testcase {
             $this->assertNotEmpty($findings, "no finding at drift $drift");
 
             $evidence = $findings[0]['evidence'];
-            $this->assertStringContainsString('Let me know', $evidence,
-                "Evidence quoted the wrong passage at $drift bytes of multi-byte drift.");
-            $this->assertTrue(mb_check_encoding($evidence, 'UTF-8'),
+            $this->assertStringContainsString(
+                'Let me know',
+                $evidence,
+                "Evidence quoted the wrong passage at $drift bytes of multi-byte drift."
+            );
+            $this->assertTrue(
+                mb_check_encoding($evidence, 'UTF-8'),
                 "Evidence is not valid UTF-8 at $drift bytes of drift. Invalid UTF-8 is "
-                . 'rejected by MySQL under utf8mb4 and breaks the JSON encode.');
+                . 'rejected by MySQL under utf8mb4 and breaks the JSON encode.'
+            );
         }
 
         /*
@@ -735,16 +815,26 @@ final class authenticity_test extends \advanced_testcase {
             $evidence = $findings[0]['evidence'];
             $label = "pad=$pad";
 
-            $this->assertTrue(mb_check_encoding($evidence, 'UTF-8'),
-                "Evidence is not valid UTF-8 ($label)");
-            $this->assertNotSame('', $evidence,
+            $this->assertTrue(
+                mb_check_encoding($evidence, 'UTF-8'),
+                "Evidence is not valid UTF-8 ($label)"
+            );
+            $this->assertNotSame(
+                '',
+                $evidence,
                 "Evidence was discarded entirely ($label): a cut inside a multi-byte sequence "
                 . 'must be repaired, not thrown away, or the trainer sees a finding with no '
-                . 'evidence at all.');
-            $this->assertStringContainsString('As an AI language model', $evidence,
-                "Evidence lost the matched phrase ($label)");
-            $this->assertNotFalse(json_encode($evidence),
-                "Evidence breaks json_encode() ($label)");
+                . 'evidence at all.'
+            );
+            $this->assertStringContainsString(
+                'As an AI language model',
+                $evidence,
+                "Evidence lost the matched phrase ($label)"
+            );
+            $this->assertNotFalse(
+                json_encode($evidence),
+                "Evidence breaks json_encode() ($label)"
+            );
 
             /*
              * A document that is wholly valid UTF-8 must produce evidence with no replacement
@@ -755,15 +845,21 @@ final class authenticity_test extends \advanced_testcase {
              * showed that without this assertion, removing the sweep broke nothing a test
              * could see.
              */
-            $this->assertSame(0, preg_match_all('/\x{FFFD}|\?/u', $evidence),
+            $this->assertSame(
+                0,
+                preg_match_all('/\x{FFFD}|\?/u', $evidence),
                 "Evidence contains replacement characters ($label) although the document is "
                 . 'entirely valid UTF-8. The window start must be swept to a character '
-                . 'boundary, not patched up afterwards.');
+                . 'boundary, not patched up afterwards.'
+            );
         }
 
-        $this->assertGreaterThan(0, $misaligned,
+        $this->assertGreaterThan(
+            0,
+            $misaligned,
             'The fixture must actually cut inside a multi-byte character, or this test proves '
-            . 'nothing about the repair. If EVIDENCE_CHARS changes, redo the byte arithmetic.');
+            . 'nothing about the repair. If EVIDENCE_CHARS changes, redo the byte arithmetic.'
+        );
     }
 
     /**
@@ -790,14 +886,21 @@ final class authenticity_test extends \advanced_testcase {
             $this->assertNotEmpty($findings, "no finding for $label");
 
             $evidence = $findings[0]['evidence'];
-            $this->assertTrue(mb_check_encoding((string)$evidence, 'UTF-8'),
+            $this->assertTrue(
+                mb_check_encoding((string)$evidence, 'UTF-8'),
                 "Evidence is not valid UTF-8 ($label). Invalid UTF-8 is rejected by MySQL under "
-                . 'utf8mb4 and would fail the row write.');
-            $this->assertNotFalse(json_encode($findings),
-                "Findings break json_encode() ($label)");
-            $this->assertNotSame('', (string)$evidence,
+                . 'utf8mb4 and would fail the row write.'
+            );
+            $this->assertNotFalse(
+                json_encode($findings),
+                "Findings break json_encode() ($label)"
+            );
+            $this->assertNotSame(
+                '',
+                (string)$evidence,
                 "Evidence was discarded entirely ($label): the readable part of a damaged "
-                . 'extraction must still be shown.');
+                . 'extraction must still be shown.'
+            );
         }
     }
 
@@ -823,7 +926,8 @@ final class authenticity_test extends \advanced_testcase {
             @unlink($path);
             $zip = new \ZipArchive();
             $zip->open($path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
-            $zip->addFromString('docProps/core.xml',
+            $zip->addFromString(
+                'docProps/core.xml',
                 '<?xml version="1.0"?><cp:coreProperties '
                 . 'xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
                 . 'xmlns:dc="http://purl.org/dc/elements/1.1/" '
@@ -831,7 +935,8 @@ final class authenticity_test extends \advanced_testcase {
                 . '<dc:creator>' . $creator . '</dc:creator><cp:revision>1</cp:revision>'
                 . '<dcterms:created>2026-10-14T09:00:00Z</dcterms:created>'
                 . '<dcterms:modified>2026-10-14T09:00:10Z</dcterms:modified>'
-                . '</cp:coreProperties>');
+                . '</cp:coreProperties>'
+            );
             $zip->addFromString('word/document.xml', '<w:document/>');
             $zip->close();
 
@@ -849,8 +954,10 @@ final class authenticity_test extends \advanced_testcase {
 
         // Truncation must not sever a multi-byte character.
         $result = $build(str_repeat('é', 5000));
-        $this->assertTrue(mb_check_encoding($result['fields']['creator'], 'UTF-8'),
-            'Truncation cut a multi-byte sequence in half.');
+        $this->assertTrue(
+            mb_check_encoding($result['fields']['creator'], 'UTF-8'),
+            'Truncation cut a multi-byte sequence in half.'
+        );
 
         // Control characters have no legitimate purpose and break the JSON encode.
         $result = $build('Bad' . chr(0) . chr(7) . 'Name');
@@ -858,9 +965,11 @@ final class authenticity_test extends \advanced_testcase {
         $this->assertNotFalse(json_encode($result['fields']));
 
         // And the findings, computed before truncation, must be unaffected.
-        $this->assertContains('whole document lifespan under two minutes',
+        $this->assertContains(
+            'whole document lifespan under two minutes',
             array_column($result['findings'], 'label'),
-            'Dates must be parsed before any value is truncated.');
+            'Dates must be parsed before any value is truncated.'
+        );
     }
 
     /**
@@ -880,13 +989,15 @@ final class authenticity_test extends \advanced_testcase {
         $path = make_request_directory() . '/hostile.docx';
         $zip = new \ZipArchive();
         $zip->open($path, \ZipArchive::CREATE);
-        $zip->addFromString('docProps/core.xml',
+        $zip->addFromString(
+            'docProps/core.xml',
             '<?xml version="1.0"?><cp:coreProperties '
             . 'xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
             . 'xmlns:dc="http://purl.org/dc/elements/1.1/">'
             . '<dc:creator>&lt;script&gt;alert(1)&lt;/script&gt;</dc:creator>'
             . '<cp:lastModifiedBy>"&gt;&lt;img src=x onerror=alert(1)&gt;</cp:lastModifiedBy>'
-            . '<cp:revision>1</cp:revision></cp:coreProperties>');
+            . '<cp:revision>1</cp:revision></cp:coreProperties>'
+        );
         $zip->addFromString('word/document.xml', '<w:document/>');
         $zip->close();
 
@@ -905,12 +1016,18 @@ final class authenticity_test extends \advanced_testcase {
          * this class's responsibility - and a stubbed s() in a harness would prove nothing
          * about what the real page emits.
          */
-        $this->assertArrayHasKey('creator', $result['fields'],
-            'A tampered field must be shown, not silently dropped.');
+        $this->assertArrayHasKey(
+            'creator',
+            $result['fields'],
+            'A tampered field must be shown, not silently dropped.'
+        );
         foreach ($result['fields'] as $name => $value) {
             $this->assertTrue(mb_check_encoding((string)$value, 'UTF-8'), "Field $name is not UTF-8");
-            $this->assertDoesNotMatchRegularExpression('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', (string)$value,
-                "Field $name kept a control character");
+            $this->assertDoesNotMatchRegularExpression(
+                '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/',
+                (string)$value,
+                "Field $name kept a control character"
+            );
             $this->assertNotFalse(json_encode($value), "Field $name breaks json_encode()");
         }
 
@@ -921,12 +1038,21 @@ final class authenticity_test extends \advanced_testcase {
         $to = strpos($report, 'authquestionsheading', $from);
         $block = substr($report, $from, ($to === false ? strlen($report) : $to) - $from);
 
-        $this->assertMatchesRegularExpression('/s\(\s*\(string\)\s*\$dgv\s*\)/', $block,
-            'The provenance VALUE comes out of a student-supplied file and must be escaped.');
-        $this->assertMatchesRegularExpression('/s\(\s*str_replace\(/', $block,
-            'The provenance field NAME must be escaped too.');
-        $this->assertDoesNotMatchRegularExpression('/\.\s*\$dgv\s*\./', $block,
-            'No provenance value may be concatenated into the page unescaped.');
+        $this->assertMatchesRegularExpression(
+            '/s\(\s*\(string\)\s*\$dgv\s*\)/',
+            $block,
+            'The provenance VALUE comes out of a student-supplied file and must be escaped.'
+        );
+        $this->assertMatchesRegularExpression(
+            '/s\(\s*str_replace\(/',
+            $block,
+            'The provenance field NAME must be escaped too.'
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/\.\s*\$dgv\s*\./',
+            $block,
+            'No provenance value may be concatenated into the page unescaped.'
+        );
     }
 
     /**

@@ -313,7 +313,7 @@ echo '<h2 style="margin:0 0 0.25rem;">' . get_string('classreportheading', 'plag
 echo '<p style="margin:0;opacity:0.8;font-size:0.9rem;">' . s($actname) . ' &nbsp;|&nbsp; ' . s($course->fullname) . '</p>';
 // V1.0.93: the scope of the check, stated where the teacher reads the scores rather than
 // left to be inferred from the column headings.
-echo '<p style="margin:0.3rem 0 0;font-size:0.8rem;color:#92400e;">'
+echo '<p style="margin:0.3rem 0 0;font-size:0.8rem;">'
     . s(get_string('scopenoteshort', 'plagiarism_docguard')) . '</p>';
 echo '</div>';
 echo '<div>';

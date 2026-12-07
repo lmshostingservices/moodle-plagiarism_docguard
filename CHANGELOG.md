@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.7 - 2026-12-07
+
+Version `2026120700`. No database changes.
+
+Code-quality release: passes Moodle's plugin checks (coding style, documentation comments, stylesheet and upgrade
+savepoints). No changes to features or settings.
+
+- The report header keeps its white text in every theme without relying on `!important`.
+- One upgrade step's SQL now names its table directly, so Moodle's savepoint checker can read the upgrade script.
+  The step does exactly what it did before.
+- The task tests moved to `tests/task/`, where Moodle expects them.
+
 ## 1.2.6 - 2026-10-28
 
 **Release number only.** Version `2026102800`. The code is 1.2.5, below, unchanged.

@@ -223,11 +223,13 @@ class observer {
             $supported++;
 
             $contenthash = $file->get_contenthash();
-            if ($DB->record_exists('plagiarism_docguard_sub', [
+            if (
+                $DB->record_exists('plagiarism_docguard_sub', [
                 'userid'      => $userid,
                 'cmid'        => $cmid,
                 'contenthash' => $contenthash,
-            ])) {
+                ])
+            ) {
                 continue;
             }
 
@@ -725,8 +727,15 @@ class observer {
             $existing = [];
             if (!empty($otherids)) {
                 [$insql, $inparams] = $DB->get_in_or_equal($otherids, SQL_PARAMS_NAMED, 'o');
-                foreach ($DB->get_records_select('plagiarism_docguard_sub',
-                        "id $insql", $inparams, '', 'id, overall_riskscore') as $row) {
+                foreach (
+                    $DB->get_records_select(
+                        'plagiarism_docguard_sub',
+                        "id $insql",
+                        $inparams,
+                        '',
+                        'id, overall_riskscore'
+                    ) as $row
+                ) {
                     $existing[(int)$row->id] = (float)$row->overall_riskscore;
                 }
             }
@@ -738,10 +747,18 @@ class observer {
             );
 
             foreach ($writes as $w) {
-                $DB->set_field('plagiarism_docguard_sub', 'overall_riskscore',
-                    $w['riskscore'], ['id' => $w['subid']]);
-                $DB->set_field('plagiarism_docguard_sub', 'overall_risklevel',
-                    $w['risklevel'], ['id' => $w['subid']]);
+                $DB->set_field(
+                    'plagiarism_docguard_sub',
+                    'overall_riskscore',
+                    $w['riskscore'],
+                    ['id' => $w['subid']]
+                );
+                $DB->set_field(
+                    'plagiarism_docguard_sub',
+                    'overall_risklevel',
+                    $w['risklevel'],
+                    ['id' => $w['subid']]
+                );
             }
         } catch (\Throwable $e) {
             /*

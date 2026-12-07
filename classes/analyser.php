@@ -453,7 +453,7 @@ class analyser {
             $text = $withoutheading;
         }
 
-        // Individual citation-shaped lines: "Surname, A. (2019). Title. Source."
+        // Individual citation-shaped lines, such as "Surname, A. (2019). Title. Source.".
         $lines = preg_split('/\n/u', $text);
         if ($lines === false) {
             return $text;
@@ -530,7 +530,7 @@ class analyser {
             $parts = explode($open, $text);
             $n     = count($parts);
 
-            // $parts[$i] for odd $i lies between mark $i and mark $i+1. That closing mark
+            // Element $parts[$i] for odd $i lies between mark $i and mark $i+1. That closing mark
             // exists only while $i <= $n - 2; the final segment of an unbalanced run has
             // no closing mark and is not a quotation.
             for ($i = 1; $i <= $n - 2; $i += 2) {
@@ -665,7 +665,7 @@ class analyser {
             array_unique(array_map(
                 static fn($m) => (int)$m[0]->userid,
                 $matches
-                ))
+            ))
         );
         [$insql, $inparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'u');
         $users = $DB->get_records_select(
@@ -718,7 +718,7 @@ class analyser {
             if (strlen($basename) > 120) {
                 $basename = substr($basename, -120);
             }
-            // uniqid for the same reason the extractor uses it: two workers on one file.
+            // A uniqid, for the same reason the extractor uses it: two workers on one file.
             $tmpfile = make_temp_directory('docguard') . '/' . uniqid('dgprov_', true) . '_' . $basename;
             $file->copy_content_to($tmpfile);
 
@@ -1074,7 +1074,7 @@ class analyser {
             array_filter(
                 $split,
                 fn($w) => \core_text::strlen($w) >= 2
-                )
+            )
         );
     }
 
@@ -1105,6 +1105,4 @@ class analyser {
         }
         return $latin / $letters;
     }
-
-
 }

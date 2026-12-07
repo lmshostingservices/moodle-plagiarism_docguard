@@ -16,8 +16,6 @@
 
 namespace plagiarism_docguard;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Validity tests for the detection signals.
  *
@@ -36,20 +34,6 @@ defined('MOODLE_INTERNAL') || die();
  * @covers     \plagiarism_docguard\analyser
  */
 final class signal_validity_test extends \advanced_testcase {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     /**
      * The S12 threshold is a constant, not a literal repeated across files.
      *
@@ -100,10 +84,16 @@ final class signal_validity_test extends \advanced_testcase {
         $below = analyser::submission_score($threshold - 0.01);
         $at    = analyser::submission_score($threshold);
 
-        $this->assertSame('low', $below['risklevel'],
-            'Below the threshold a pair is not reported, so it must not be banded above low.');
-        $this->assertSame('medium', $at['risklevel'],
-            'At the threshold the pair is both scored and reported.');
+        $this->assertSame(
+            'low',
+            $below['risklevel'],
+            'Below the threshold a pair is not reported, so it must not be banded above low.'
+        );
+        $this->assertSame(
+            'medium',
+            $at['risklevel'],
+            'At the threshold the pair is both scored and reported.'
+        );
         $this->assertSame(
             (float)analyser::BAND_MEDIUM,
             (float)$at['riskscore'],
@@ -144,12 +134,21 @@ final class signal_validity_test extends \advanced_testcase {
 
         $result = analyser::score_section($refs);
 
-        $this->assertSame(0, (int)$result['riskscore'],
-            'A bibliography carries no student prose and must score zero.');
-        $this->assertSame('mostly_not_own_prose', $result['note'] ?? '',
-            'The teacher must be told why nothing was measured, not shown a LOW result.');
-        $this->assertGreaterThan(0, (int)$result['excluded_words'],
-            'The excluded word count is what makes the exclusion auditable.');
+        $this->assertSame(
+            0,
+            (int)$result['riskscore'],
+            'A bibliography carries no student prose and must score zero.'
+        );
+        $this->assertSame(
+            'mostly_not_own_prose',
+            $result['note'] ?? '',
+            'The teacher must be told why nothing was measured, not shown a LOW result.'
+        );
+        $this->assertGreaterThan(
+            0,
+            (int)$result['excluded_words'],
+            'The excluded word count is what makes the exclusion auditable.'
+        );
     }
 
     /**
@@ -170,8 +169,11 @@ final class signal_validity_test extends \advanced_testcase {
         $plain  = analyser::score_section($own);
         $quoted = analyser::score_section($withquote);
 
-        $this->assertGreaterThan(0, (int)$quoted['excluded_words'],
-            'The quotation must be recognised and set aside.');
+        $this->assertGreaterThan(
+            0,
+            (int)$quoted['excluded_words'],
+            'The quotation must be recognised and set aside.'
+        );
         $this->assertSame(
             (int)($plain['signals']['s1_ai_markers']['points'] ?? 0),
             (int)($quoted['signals']['s1_ai_markers']['points'] ?? 0),
@@ -197,7 +199,8 @@ final class signal_validity_test extends \advanced_testcase {
 
         $src = file_get_contents(__DIR__ . '/../classes/analyser.php');
         $this->assertDoesNotMatchRegularExpression(
-            '/\$score\s*>=\s*\d+/', $src,
+            '/\$score\s*>=\s*\d+/',
+            $src,
             'band() must compare against the named constants, not a repeated literal.'
         );
     }
@@ -225,10 +228,16 @@ final class signal_validity_test extends \advanced_testcase {
 
         $result = analyser::score_section($scare);
 
-        $this->assertSame(0, (int)$result['excluded_words'],
-            'Three short quoted terms must cost the student nothing.');
-        $this->assertStringContainsString('restructure', $scare,
-            'Sanity: the fixture must actually contain the quoted terms.');
+        $this->assertSame(
+            0,
+            (int)$result['excluded_words'],
+            'Three short quoted terms must cost the student nothing.'
+        );
+        $this->assertStringContainsString(
+            'restructure',
+            $scare,
+            'Sanity: the fixture must actually contain the quoted terms.'
+        );
     }
 
     /**
@@ -241,8 +250,11 @@ final class signal_validity_test extends \advanced_testcase {
             . 'I said nothing to that. There was nothing I could say that would have '
             . 'helped. "Go and read it properly and come back and tell me what you will do."';
 
-        $this->assertSame(0, (int)analyser::score_section($dialogue)['excluded_words'],
-            'Dialogue in a narrative answer is the student writing, not a source.');
+        $this->assertSame(
+            0,
+            (int)analyser::score_section($dialogue)['excluded_words'],
+            'Dialogue in a narrative answer is the student writing, not a source.'
+        );
     }
 
     /**
@@ -254,8 +266,11 @@ final class signal_validity_test extends \advanced_testcase {
             . 'and I told the supervisor before I went home. The form was filed in the '
             . 'incident folder which is kept in the office near the medication room.';
 
-        $this->assertSame(0, (int)analyser::score_section($stray)['excluded_words'],
-            'An unclosed quote from OCR or a typo must not cost a student their answer.');
+        $this->assertSame(
+            0,
+            (int)analyser::score_section($stray)['excluded_words'],
+            'An unclosed quote from OCR or a typo must not cost a student their answer.'
+        );
     }
 
     /**
@@ -284,10 +299,16 @@ final class signal_validity_test extends \advanced_testcase {
         $tiny   = analyser::score_section('Three words only.');
         $normal = analyser::score_section($this->plain_filler(300));
 
-        $this->assertSame([], array_diff(array_keys($normal), array_keys($tiny)),
-            'Every key present on the normal path must also be present on the short path.');
-        $this->assertSame('insufficient_text', $tiny['note'],
-            'A section too short to describe says so, rather than reporting a clean result.');
+        $this->assertSame(
+            [],
+            array_diff(array_keys($normal), array_keys($tiny)),
+            'Every key present on the normal path must also be present on the short path.'
+        );
+        $this->assertSame(
+            'insufficient_text',
+            $tiny['note'],
+            'A section too short to describe says so, rather than reporting a clean result.'
+        );
     }
 
     /**
@@ -309,21 +330,35 @@ final class signal_validity_test extends \advanced_testcase {
 
         $result = analyser::score_section($text);
 
-        $this->assertSame([], $result['signals'],
-            'Marker-dense prose must still produce no signals.');
-        $this->assertSame(0, $result['riskscore'],
-            'Nothing about how a document is written contributes to its score.');
+        $this->assertSame(
+            [],
+            $result['signals'],
+            'Marker-dense prose must still produce no signals.'
+        );
+        $this->assertSame(
+            0,
+            $result['riskscore'],
+            'Nothing about how a document is written contributes to its score.'
+        );
 
         $src = file_get_contents(__DIR__ . '/../classes/analyser.php');
-        foreach (['signal_ai_markers', 'signal_contraction_absence', 'signal_passive_voice',
+        foreach (
+            ['signal_ai_markers', 'signal_contraction_absence', 'signal_passive_voice',
                   'signal_sentence_uniformity', 'signal_ttr_uniformity', 'signal_transitions',
                   'signal_template_pattern', 'signal_trigram_repetition',
-                  'signal_sentence_starts', 'signal_vocab_richness'] as $fn) {
-            $this->assertStringNotContainsString('function ' . $fn, $src,
-                $fn . '() was removed in 1.0.99 and must not be reintroduced.');
+                  'signal_sentence_starts', 'signal_vocab_richness'] as $fn
+        ) {
+            $this->assertStringNotContainsString(
+                'function ' . $fn,
+                $src,
+                $fn . '() was removed in 1.0.99 and must not be reintroduced.'
+            );
         }
-        $this->assertStringNotContainsString('const AI_MARKERS', $src,
-            'The marker list was removed; it had a useful life of 12-18 months and expired.');
+        $this->assertStringNotContainsString(
+            'const AI_MARKERS',
+            $src,
+            'The marker list was removed; it had a useful life of 12-18 months and expired.'
+        );
     }
 
     /**
@@ -335,19 +370,28 @@ final class signal_validity_test extends \advanced_testcase {
         $this->assertSame(91.8, analyser::submission_score(0.918)['riskscore']);
 
         // Two students answering the same closed question independently measured 13%.
-        $this->assertSame('low', analyser::submission_score(0.133)['risklevel'],
-            'Independent answers to the same question must not be flagged.');
+        $this->assertSame(
+            'low',
+            analyser::submission_score(0.133)['risklevel'],
+            'Independent answers to the same question must not be flagged.'
+        );
         // A genuine copy with light paraphrase measured 92%.
-        $this->assertSame('high', analyser::submission_score(0.918)['risklevel'],
-            'A genuine copy must reach HIGH.');
+        $this->assertSame(
+            'high',
+            analyser::submission_score(0.918)['risklevel'],
+            'A genuine copy must reach HIGH.'
+        );
         // The band boundary and the pair-listing threshold are the same number.
         $this->assertSame(
             'medium',
             analyser::submission_score(analyser::S12_REPORT_THRESHOLD)['risklevel'],
             'A pair at the reporting threshold must be scored, not listed at zero.'
         );
-        $this->assertSame(1.0, analyser::submission_score(5.0)['max_similarity'],
-            'Similarity is clamped: a score above 100% is not meaningful.');
+        $this->assertSame(
+            1.0,
+            analyser::submission_score(5.0)['max_similarity'],
+            'Similarity is clamped: a score above 100% is not meaningful.'
+        );
     }
 
     /**
@@ -411,14 +455,23 @@ final class signal_validity_test extends \advanced_testcase {
         $this->assertSame(3, analyser::SCORE_MODEL);
 
         $src = file_get_contents(__DIR__ . '/../classes/analyser.php');
-        $this->assertStringContainsString("'score_model'      => self::SCORE_MODEL", $src,
-            'Every analysed row must record what its score means.');
+        $this->assertStringContainsString(
+            "'score_model'      => self::SCORE_MODEL",
+            $src,
+            'Every analysed row must record what its score means.'
+        );
 
         $report = file_get_contents(__DIR__ . '/../student_report.php');
-        $this->assertStringContainsString('legacyscore', $report,
-            'Rows from before the change must be labelled, not reinterpreted.');
-        $this->assertStringContainsString('SCORE_MODEL', $report,
-            'The report must compare against the constant, not a transcribed number.');
+        $this->assertStringContainsString(
+            'legacyscore',
+            $report,
+            'Rows from before the change must be labelled, not reinterpreted.'
+        );
+        $this->assertStringContainsString(
+            'SCORE_MODEL',
+            $report,
+            'The report must compare against the constant, not a transcribed number.'
+        );
     }
 
     /**
@@ -483,8 +536,11 @@ final class signal_validity_test extends \advanced_testcase {
             ['subid' => 20, 'similarity' => 0.40],
         ], [20 => 90.0]);
 
-        $this->assertSame([10], array_column($writes, 'subid'),
-            'A lower later match must not overwrite a higher existing one.');
+        $this->assertSame(
+            [10],
+            array_column($writes, 'subid'),
+            'A lower later match must not overwrite a higher existing one.'
+        );
     }
 
     /**
@@ -503,21 +559,27 @@ final class signal_validity_test extends \advanced_testcase {
      */
     public function test_copy_evidence_ignores_malformed_matches(): void {
         $writes = analyser::plan_copy_evidence(10, [
-            ['subid' => 10, 'similarity' => 0.99],   // itself
-            ['subid' => 0,  'similarity' => 0.99],   // no id
+            ['subid' => 10, 'similarity' => 0.99], // Itself.
+            ['subid' => 0, 'similarity' => 0.99], // No id.
             ['subid' => 20, 'similarity' => 0.60],
-            ['subid' => 20, 'similarity' => 0.75],   // duplicate, higher
+            ['subid' => 20, 'similarity' => 0.75], // Duplicate, higher.
         ], []);
 
         $ids = array_column($writes, 'subid');
         $this->assertSame([10, 20], $ids, 'One write per real submission, self excluded.');
 
         $other = array_values(array_filter($writes, fn($w) => $w['subid'] === 20));
-        $this->assertSame(75.0, $other[0]['riskscore'],
-            'A duplicated match takes the higher similarity.');
+        $this->assertSame(
+            75.0,
+            $other[0]['riskscore'],
+            'A duplicated match takes the higher similarity.'
+        );
         $own = array_values(array_filter($writes, fn($w) => $w['subid'] === 10));
-        $this->assertSame(99.0, $own[0]['riskscore'],
-            'The self-match is excluded from writes but still counts toward its own score.');
+        $this->assertSame(
+            99.0,
+            $own[0]['riskscore'],
+            'The self-match is excluded from writes but still counts toward its own score.'
+        );
     }
 
     /**
@@ -537,11 +599,14 @@ final class signal_validity_test extends \advanced_testcase {
         $listed = array_map('trim', explode(',', $fields));
 
         foreach (\core_user\fields::get_name_fields() as $required) {
-            $this->assertContains($required, $listed,
-                "fullname() requires {$required}, which this field list does not select");
+            $this->assertContains(
+                $required,
+                $listed,
+                "fullname() requires {$required}, which this field list does not select"
+            );
         }
 
-        // id is needed to key the records; username is read by the caller.
+        // The id is needed to key the records; username is read by the caller.
         $this->assertContains('id', $listed, 'records are keyed by id');
         $this->assertContains('username', $listed, 'the caller reads ->username');
     }
@@ -574,6 +639,10 @@ final class signal_validity_test extends \advanced_testcase {
      * Every student in the activity submits this text because the assessment tool told them
      * to. It is 185 words - shorter than many real ones, which also carry mapping tables,
      * version footers and a unit-of-competency extract.
+     *
+     * @param string $unit The unit code printed on the cover sheet.
+     * @param string $question The assessment question.
+     * @return string The cover sheet text.
      */
     private function cover_sheet(string $unit, string $question): string {
         return 'ASSESSMENT COVER SHEET. Registered Training Organisation code 41234. '
@@ -725,8 +794,11 @@ final class signal_validity_test extends \advanced_testcase {
     public function test_template_threshold_scales_with_the_cohort(): void {
         // Never below the floor, however small the activity.
         foreach ([1, 2, 3, 4, 6, 9] as $n) {
-            $this->assertSame(3, analyser::template_threshold($n),
-                "A cohort of $n cannot support a threshold above the floor.");
+            $this->assertSame(
+                3,
+                analyser::template_threshold($n),
+                "A cohort of $n cannot support a threshold above the floor."
+            );
         }
         $this->assertSame(4, analyser::template_threshold(12));
         $this->assertSame(10, analyser::template_threshold(30));
@@ -856,8 +928,10 @@ final class signal_validity_test extends \advanced_testcase {
     public function test_the_template_sample_is_bounded_deterministic_and_equivalent(): void {
         $this->assertSame(60, analyser::TEMPLATE_SAMPLE_MAX);
 
-        $sheet = $this->cover_sheet('SITXFSA005 Use hygienic practices for food safety',
-            'Question 4. Explain the temperature danger zone.');
+        $sheet = $this->cover_sheet(
+            'SITXFSA005 Use hygienic practices for food safety',
+            'Question 4. Explain the temperature danger zone.'
+        );
 
         // 200 submissions, every one with its own wording under one shared cover sheet.
         $texts = [];
@@ -875,8 +949,11 @@ final class signal_validity_test extends \advanced_testcase {
         // appears in every submission, so any honest subset finds it.
         $unsampled = analyser::template_bigrams_for_cohort(array_slice($texts, 0, 45));
         $this->assertNotEmpty($sampled, 'The cover sheet must still be identified.');
-        $this->assertSame([], array_diff_key($unsampled, $sampled),
-            'Sampling must not lose template text that a smaller cohort finds.');
+        $this->assertSame(
+            [],
+            array_diff_key($unsampled, $sampled),
+            'Sampling must not lose template text that a smaller cohort finds.'
+        );
 
         /*
          * An activity whose assessment tool was REISSUED partway through the cohort: the first
@@ -939,11 +1016,17 @@ final class signal_validity_test extends \advanced_testcase {
 
         // Deterministic: the same submission must score the same on re-analysis.
         for ($run = 0; $run < 4; $run++) {
-            $this->assertSame($sampled, analyser::template_bigrams_for_cohort($texts),
-                'The template must be identical on every run over the same cohort.');
-            $this->assertSame($both, analyser::template_bigrams_for_cohort($reissued),
+            $this->assertSame(
+                $sampled,
+                analyser::template_bigrams_for_cohort($texts),
+                'The template must be identical on every run over the same cohort.'
+            );
+            $this->assertSame(
+                $both,
+                analyser::template_bigrams_for_cohort($reissued),
                 'With two templates in one activity, a random sample finds different amounts '
-                . 'of each and the score stops being reproducible.');
+                . 'of each and the score stops being reproducible.'
+            );
         }
 
         // And a copy ring that is a small share of a large cohort must survive the sampling.
@@ -1013,11 +1096,14 @@ final class signal_validity_test extends \advanced_testcase {
             . 'compared. Exactly two call sites: this submission, and the one it is being '
             . 'compared against.'
         );
-        $this->assertStringContainsString('self::template_bigrams_for_cohort(', $code,
+        $this->assertStringContainsString(
+            'self::template_bigrams_for_cohort(',
+            $code,
             'The template set must come from the shared helper, not be rebuilt inline. '
             . 'report.php must call the same one: it carried its own copy of this pairwise '
             . 'comparison, so the first version of this fix corrected the per-submission '
-            . 'badge and left the class report listing every innocent pair.');
+            . 'badge and left the class report listing every innocent pair.'
+        );
         $this->assertMatchesRegularExpression(
             '/jaccard_sets\s*\(\s*\$bga\s*,\s*\$bgb\s*\)/',
             $code,
@@ -1060,11 +1146,14 @@ final class signal_validity_test extends \advanced_testcase {
                 }
             }
         }
-        // array_keys() casts numeric string keys to integers, so compare as strings.
+        // The array_keys() function casts numeric string keys to integers, so compare as strings.
         $found = array_map('strval', array_keys($figures));
-        $this->assertSame(['50'], $found,
+        $this->assertSame(
+            ['50'],
+            $found,
             'The unlock price must be stated as the same number everywhere. Found: '
-            . implode(', ', $found));
+            . implode(', ', $found)
+        );
 
         /*
          * EVERY occurrence must carry the currency, not just one of them. Checking that the
@@ -1091,15 +1180,23 @@ final class signal_validity_test extends \advanced_testcase {
             explode("\n", $sources['lang/en/plagiarism_docguard.php']),
             fn($l) => !preg_match('~^\s*(\*|//|/\*)~', $l)
         ));
-        foreach (["detects it across", 'AI-detection signal', 'AI detection signal',
-                  'plagiarism and AI'] as $claim) {
-            $this->assertStringNotContainsStringIgnoringCase($claim, $lang,
-                'No string may advertise AI detection: ' . $claim);
+        foreach (
+            ["detects it across", 'AI-detection signal', 'AI detection signal',
+                  'plagiarism and AI'] as $claim
+        ) {
+            $this->assertStringNotContainsStringIgnoringCase(
+                $claim,
+                $lang,
+                'No string may advertise AI detection: ' . $claim
+            );
         }
 
         // The settings blurb must still say plainly what the product does not do.
-        $this->assertStringContainsString('does not detect AI writing', $lang,
-            'about_desc must state the limit, on the first screen an administrator sees.');
+        $this->assertStringContainsString(
+            'does not detect AI writing',
+            $lang,
+            'about_desc must state the limit, on the first screen an administrator sees.'
+        );
     }
 
     /**
@@ -1124,33 +1221,52 @@ final class signal_validity_test extends \advanced_testcase {
 
         foreach (['disclosure', 'disclosure_noretention'] as $key) {
             $this->assertSame(1, preg_match(
-                '/\$string\[\'' . $key . '\'\]\s*=\s*(.*?);\s*\n/s', $lang, $m
+                '/\$string\[\'' . $key . '\'\]\s*=\s*(.*?);\s*\n/s',
+                $lang,
+                $m
             ), "the $key string must exist");
             $text = $m[1];
 
             // What is compared, and what is taken out before comparing.
             foreach (['assessment template', 'reference list', 'same activity'] as $needed) {
-                $this->assertStringContainsStringIgnoringCase($needed, $text,
-                    "$key must say that the $needed affects the comparison.");
+                $this->assertStringContainsStringIgnoringCase(
+                    $needed,
+                    $text,
+                    "$key must say that the $needed affects the comparison."
+                );
             }
 
             // What the authenticity checks store about them. Added in 1.2.0, undisclosed
             // until 1.2.2.
-            foreach (['chat assistant', 'legislation', 'author name', 'editing',
-                      'passage of your own writing'] as $needed) {
-                $this->assertStringContainsStringIgnoringCase($needed, $text,
-                    "$key must disclose that DocGuard records \"$needed\".");
+            foreach (
+                ['chat assistant', 'legislation', 'author name', 'editing',
+                      'passage of your own writing'] as $needed
+            ) {
+                $this->assertStringContainsStringIgnoringCase(
+                    $needed,
+                    $text,
+                    "$key must disclose that DocGuard records \"$needed\"."
+                );
             }
 
             // The limits, stated to the student and not only to the trainer.
-            $this->assertStringContainsStringIgnoringCase('does not judge whether your work was written with AI', $text,
-                "$key must tell the student DocGuard does not judge AI use.");
-            $this->assertStringContainsStringIgnoringCase('never sent to any third party', $text,
-                "$key must state that the document itself does not leave the site.");
+            $this->assertStringContainsStringIgnoringCase(
+                'does not judge whether your work was written with AI',
+                $text,
+                "$key must tell the student DocGuard does not judge AI use."
+            );
+            $this->assertStringContainsStringIgnoringCase(
+                'never sent to any third party',
+                $text,
+                "$key must state that the document itself does not leave the site."
+            );
             // Phrasing is free; the statement is not. Either "not a finding of misconduct"
             // or "nothing ... is a finding of misconduct" satisfies this.
-            $this->assertStringContainsStringIgnoringCase('finding of misconduct on its own', $text,
-                "$key must state that nothing here is a finding of misconduct on its own.");
+            $this->assertStringContainsStringIgnoringCase(
+                'finding of misconduct on its own',
+                $text,
+                "$key must state that nothing here is a finding of misconduct on its own."
+            );
         }
 
         /*
@@ -1204,19 +1320,25 @@ final class signal_validity_test extends \advanced_testcase {
          */
         $sources = [
             'lang/en/plagiarism_docguard.php' => $strip(
-                file_get_contents(__DIR__ . '/../lang/en/plagiarism_docguard.php')),
+                file_get_contents(__DIR__ . '/../lang/en/plagiarism_docguard.php')
+            ),
             // The line that names the superseded figures is the one place they may appear.
             'README.md' => preg_replace(
-                '/^Earlier releases of this README(.|\n)*?reproduce\.$/m', '',
-                file_get_contents(__DIR__ . '/../README.md')),
+                '/^Earlier releases of this README(.|\n)*?reproduce\.$/m',
+                '',
+                file_get_contents(__DIR__ . '/../README.md')
+            ),
         ];
 
         foreach ($sources as $name => $text) {
             foreach (['13%', '92%', '47.5%', '0.7%'] as $stale) {
-                $this->assertStringNotContainsString($stale, $text,
+                $this->assertStringNotContainsString(
+                    $stale,
+                    $text,
                     $name . ' quotes ' . $stale . ', which was measured before the assessment '
                     . 'template was excluded in 1.1.5 and no longer reproduces. Quote a figure '
-                    . 'the shipped sample pack produces.');
+                    . 'the shipped sample pack produces.'
+                );
             }
         }
     }
@@ -1245,16 +1367,19 @@ final class signal_validity_test extends \advanced_testcase {
             'set_coursemodule_groupmode' => 'docguard_set_groupmode()',
         ];
 
-        foreach (glob(__DIR__ . '/*_test.php') as $file) {
+        foreach (array_merge(glob(__DIR__ . '/*_test.php'), glob(__DIR__ . '/*/*_test.php')) as $file) {
             $code = implode("\n", array_filter(
                 explode("\n", file_get_contents($file)),
                 fn($l) => !preg_match('~^\s*(\*|//|/\*)~', $l)
             ));
             foreach ($deprecated as $fn => $replacement) {
-                $this->assertSame(0, preg_match_all('/(?<![\w>$])' . $fn . '\s*\(/', $code),
+                $this->assertSame(
+                    0,
+                    preg_match_all('/(?<![\w>$])' . $fn . '\s*\(/', $code),
                     basename($file) . ' calls ' . $fn . '(), deprecated in Moodle 5.2. Use the '
                     . 'compatibility helper ' . $replacement . ' instead: the direct replacement '
-                    . 'does not exist on this plugin\'s Moodle 4.4 floor.');
+                    . 'does not exist on this plugin\'s Moodle 4.4 floor.'
+                );
             }
         }
 
@@ -1263,8 +1388,11 @@ final class signal_validity_test extends \advanced_testcase {
         foreach (['docguard_delete_module', 'docguard_set_groupmode'] as $fn) {
             $this->assertStringContainsString($fn, $helper, "$fn() must exist");
         }
-        $this->assertStringContainsString('cmactions', $helper,
-            'The helpers must use the 5.2+ API when it is available.');
+        $this->assertStringContainsString(
+            'cmactions',
+            $helper,
+            'The helpers must use the 5.2+ API when it is available.'
+        );
 
         /*
          * V1.2.6 FIX-DG-CMACTIONS-METHOD. Until this release this read:
@@ -1323,8 +1451,8 @@ final class signal_validity_test extends \advanced_testcase {
     /**
      * PHPUnit metadata stays in doc-comments while Moodle 4.4 is supported.
      *
-     * Running on Moodle 5.3 reports 29 PHPUnit deprecations: doc-comment metadata (@covers,
-     * @dataProvider) will not be supported in PHPUnit 12. The fix is PHP attributes - and
+     * Running on Moodle 5.3 reports 29 PHPUnit deprecations: doc-comment metadata (the covers
+     * and dataProvider tags) will not be supported in PHPUnit 12. The fix is PHP attributes - and
      * attributes need PHPUnit 10 or later. Moodle 4.4 and 4.5 ship PHPUnit 9.6, which does not
      * read them, so converting now would silently stop the data providers running on the two
      * oldest supported versions.
@@ -1338,9 +1466,12 @@ final class signal_validity_test extends \advanced_testcase {
     public function test_phpunit_metadata_style_matches_the_supported_floor(): void {
         $plugin = new \stdClass();
         include(__DIR__ . '/../version.php');
-        $this->assertSame(404, $plugin->supported[0],
+        $this->assertSame(
+            404,
+            $plugin->supported[0],
             'If the floor has risen above Moodle 4.4, revisit this: from Moodle 5.0 (PHPUnit 11) '
-            . 'the doc-comment metadata in these tests should become PHP attributes.');
+            . 'the doc-comment metadata in these tests should become PHP attributes.'
+        );
 
         /*
          * While the floor is 4.4, attributes must NOT be used - PHPUnit 9.6 ignores them.
@@ -1354,13 +1485,16 @@ final class signal_validity_test extends \advanced_testcase {
             fn($name) => '#' . '[' . $name,
             ['DataProvider', 'CoversClass', 'CoversMethod', 'CoversFunction']
         );
-        foreach (glob(__DIR__ . '/*_test.php') as $file) {
+        foreach (array_merge(glob(__DIR__ . '/*_test.php'), glob(__DIR__ . '/*/*_test.php')) as $file) {
             $src = file_get_contents($file);
             foreach ($attributes as $attr) {
-                $this->assertStringNotContainsString($attr, $src,
+                $this->assertStringNotContainsString(
+                    $attr,
+                    $src,
                     basename($file) . ' uses the ' . substr($attr, 2) . ' attribute, which '
                     . 'PHPUnit 9.6 on Moodle 4.4 does not read. The data provider would '
-                    . 'silently not run there.');
+                    . 'silently not run there.'
+                );
             }
         }
     }
@@ -1388,8 +1522,11 @@ final class signal_validity_test extends \advanced_testcase {
             fn($l) => !preg_match('~^\s*(\*|//|/\*)~', $l)
         ));
 
-        $this->assertStringContainsString('template_bigrams_for_cohort(', $code,
-            'report.php must take the activity template from the shared helper.');
+        $this->assertStringContainsString(
+            'template_bigrams_for_cohort(',
+            $code,
+            'report.php must take the activity template from the shared helper.'
+        );
         /*
          * Both gates, counted. The page checks the floor twice - once to explain itself
          * instead of comparing, and once to stay silent rather than claim "no similarities

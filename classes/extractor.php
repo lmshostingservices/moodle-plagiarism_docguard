@@ -413,7 +413,7 @@ class extractor {
             return '';
         }
         try {
-            // -dSAFER for the same reason as extract_pdf(): this is a file a student
+            // The -dSAFER flag, for the same reason as extract_pdf(): this is a file a student
             // uploaded, and without it Ghostscript honours PostScript operators that read
             // and write arbitrary paths.
             $cmd = 'timeout ' . (self::OCR_TIMEOUT_SECONDS * 2) . ' gs -dSAFER -dNOPAUSE -dBATCH'
@@ -478,7 +478,7 @@ class extractor {
             ) {
                 continue;
             }
-            // extract_stream() stops at an unsupported filter and hands back the raw
+            // The extract_stream() method stops at an unsupported filter and hands back the raw
             // bytes, which for DCTDecode is exactly the JPEG wanted.
             $jpeg = self::extract_stream($body);
             if ($jpeg === null || strlen($jpeg) < 1024) {
@@ -712,7 +712,7 @@ class extractor {
         }
 
         // 4. OCR, when this host has it. Only reached when no tier found a text layer,
-        //    which is what a scanned submission looks like.
+        // which is what a scanned submission looks like.
         $ocr = self::ocr_pdf($filepath);
         if ($ocr !== '') {
             return $ocr;
@@ -887,6 +887,12 @@ class extractor {
         ];
     }
 
+    /**
+     * Whether a command-line tool is on the server's path. Cached for the request.
+     *
+     * @param string $cmd Command name, for example "pdftotext".
+     * @return bool True if the command was found.
+     */
     private static function cli_available(string $cmd): bool {
         static $cache = [];
         if (!isset($cache[$cmd])) {
@@ -1168,7 +1174,7 @@ class extractor {
         }
 
         /* ── Phase C: Find all ToUnicode CMap tables ─────────────────────────── */
-        // Obj_num => ['bytes' => 1|2|0, 'map' => [int_code => utf8_string]].
+        // Keyed by object number: the code width in bytes (1, 2 or 0) and the code to UTF-8 map.
         $tounicodebyobj = [];
         foreach ($objstreams as $num => $stream) {
             if (
@@ -1206,13 +1212,13 @@ class extractor {
         // either one alone still produces wrong letters.
         //
         // 1. The old code searched for an INLINE "/Font << ... >>" dictionary only. Word
-        //    and LibreOffice write "/Font 78 0 R" instead, so no font mapping was built at
-        //    all and every string fell through to the union CMap. See dict_value().
+        // and LibreOffice write "/Font 78 0 R" instead, so no font mapping was built at
+        // all and every string fell through to the union CMap. See dict_value().
         //
         // 2. Font resource names are scoped to the PAGE, not the document. "/F1" on page 1
-        //    and "/F1" on page 2 routinely name different font objects. The old code kept
-        //    one document-wide table with "first resource dict wins", so in a multi-page
-        //    document every later page was decoded with the first page's fonts.
+        // and "/F1" on page 2 routinely name different font objects. The old code kept
+        // one document-wide table with "first resource dict wins", so in a multi-page
+        // document every later page was decoded with the first page's fonts.
         //
         // Walking the page tree fixes both. Each page's content stream is decoded with the
         // fonts that page actually declares, following /Parent for a page that inherits
@@ -1237,7 +1243,7 @@ class extractor {
                 continue;
             }
 
-            // /Contents is one reference or an array of them.
+            // The /Contents entry is one reference or an array of them.
             if (preg_match('/\/Contents\s*\[([^\]]*)\]/', $pagebody, $cm)) {
                 if (preg_match_all('/(\d+)\s+\d+\s+R/', $cm[1], $cl)) {
                     foreach ($cl[1] as $cnum) {
@@ -1331,17 +1337,17 @@ class extractor {
         // FIX-DG-PDF-LASTRESORT-DUPLICATE (v1.2.5). This ran whenever the text so far was
         // under 30 characters, and APPENDED to it. Two defects in one condition:
         //
-        //  - "Under 30 characters" is not "nothing found". A short but perfectly extracted
-        //    document - a single-line answer, a cover sheet, the one-question submissions
-        //    in this plugin's own sample pack - tripped it, and since this scan finds the
-        //    same Tj operators the proper pass already read, the result was the document's
-        //    text TWICE. Measured on a 25-character fixture: "Student name Jordan Ellis
-        //    Student name Jordan Ellis". Duplicated text doubles the word count a trainer
-        //    is shown, and feeds the similarity comparison a document that is not the one
-        //    the student submitted.
-        //  - It decodes with the union CMap, which is known to be wrong across subset
-        //    fonts. Appending union-decoded text to correctly decoded text mixes good
-        //    output with bad and leaves no way to tell which is which.
+        // - "Under 30 characters" is not "nothing found". A short but perfectly extracted
+        // document - a single-line answer, a cover sheet, the one-question submissions
+        // in this plugin's own sample pack - tripped it, and since this scan finds the
+        // same Tj operators the proper pass already read, the result was the document's
+        // text TWICE. Measured on a 25-character fixture: "Student name Jordan Ellis
+        // Student name Jordan Ellis". Duplicated text doubles the word count a trainer
+        // is shown, and feeds the similarity comparison a document that is not the one
+        // the student submitted.
+        // - It decodes with the union CMap, which is known to be wrong across subset
+        // fonts. Appending union-decoded text to correctly decoded text mixes good
+        // output with bad and leaves no way to tell which is which.
         //
         // It now runs only when the proper pass found NOTHING, and replaces rather than
         // appends. As a genuine last resort that is all it was ever meant to be: better
@@ -1746,7 +1752,7 @@ class extractor {
         $start = (int)$sm[0][1] + strlen($sm[0][0]);
         $data  = null;
 
-        // /Length as a direct integer. Excludes /Length1 and /Length2 (font programs)
+        // The /Length entry as a direct integer. Excludes /Length1 and /Length2 (font programs)
         // via \b, and an indirect "/Length 12 0 R" via the second negative lookahead.
         //
         // (?!\d) is load-bearing and is not redundant with it. Without it, on
@@ -2211,6 +2217,17 @@ class extractor {
         return $shown . ' ';
     }
 
+    /**
+     * The separator a text-positioning move implies: a newline for a vertical move, a space
+     * for a horizontal gap wider than one glyph, otherwise nothing.
+     *
+     * @param float $oldx Previous x position.
+     * @param float $oldy Previous y position.
+     * @param float $newx New x position.
+     * @param float $newy New y position.
+     * @param float $fontsize Current font size, 0 if none has been selected yet.
+     * @return string "\n", " " or "".
+     */
     private static function line_break_for_move(
         float $oldx,
         float $oldy,
@@ -2662,7 +2679,7 @@ class extractor {
             '/\\\\([0-7]{1,3})/',
             function ($m) {
                 return chr(octdec($m[1]));
-                },
+            },
             $s
         );
 

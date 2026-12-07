@@ -16,8 +16,6 @@
 
 namespace plagiarism_docguard;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Authenticity findings: things present in a submission that should not be there, and
  * references in it that cannot be verified.
@@ -64,7 +62,6 @@ defined('MOODLE_INTERNAL') || die();
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class authenticity {
-
     /**
      * @var int Version of the check set that produced a stored finding.
      *
@@ -262,7 +259,7 @@ class authenticity {
             '/^[ \t]*>[ \t]+\S/m'               => 'markdown blockquote',
             '/^[ \t]*(?:\*|\+)[ \t]+\S/m'       => 'markdown bullet',
             '/^[ \t]*(?:---|___|\*\*\*)[ \t]*$/m' => 'markdown horizontal rule',
-            '/`{1,3}[^`\n]+`{1,3}/'             => 'markdown code span',
+            '/\x60{1,3}[^\x60\n]+\x60{1,3}/'    => 'markdown code span',
             '/\[[^\]\n]{1,80}\]\((?:https?:\/\/|www\.)[^)\s]+\)/' => 'markdown link',
         ];
 
@@ -591,7 +588,7 @@ class authenticity {
 
         $tools = extractor::extraction_tools();
         if (!empty($tools['pdftotext'])) {
-            // poppler-utils present, so pdfinfo is beside pdftotext.
+            // With poppler-utils present, pdfinfo is beside pdftotext.
             $output = [];
             $status = 0;
             @exec('pdfinfo ' . escapeshellarg($path) . ' 2>/dev/null', $output, $status);
@@ -674,8 +671,10 @@ class authenticity {
         }
 
         // One save, for a whole assessment.
-        if (isset($fields['revision']) && (int)$fields['revision'] === 1
-                && $wordcount >= self::PROVENANCE_MIN_WORDS) {
+        if (
+            isset($fields['revision']) && (int)$fields['revision'] === 1
+                && $wordcount >= self::PROVENANCE_MIN_WORDS
+        ) {
             $add('document records a single save', 'revision 1');
         }
 
@@ -683,9 +682,11 @@ class authenticity {
         if (isset($fields['created'], $fields['modified'])) {
             $created  = strtotime((string)$fields['created']);
             $modified = strtotime((string)$fields['modified']);
-            if ($created && $modified && ($modified - $created) >= 0
+            if (
+                $created && $modified && ($modified - $created) >= 0
                     && ($modified - $created) < 120
-                    && $wordcount >= self::PROVENANCE_MIN_WORDS) {
+                    && $wordcount >= self::PROVENANCE_MIN_WORDS
+            ) {
                 $add(
                     'whole document lifespan under two minutes',
                     'created and last modified ' . ($modified - $created) . ' seconds apart'
@@ -694,8 +695,10 @@ class authenticity {
         }
 
         // Authored by someone other than the account that last saved it.
-        if (isset($fields['creator'], $fields['last_modified_by'])
-                && $fields['creator'] !== $fields['last_modified_by']) {
+        if (
+            isset($fields['creator'], $fields['last_modified_by'])
+                && $fields['creator'] !== $fields['last_modified_by']
+        ) {
             $add(
                 'created and last saved by different names',
                 $fields['creator'] . ' / ' . $fields['last_modified_by']
@@ -830,8 +833,10 @@ class authenticity {
                 'basis'    => 'reference cited in the submission',
             ];
         }
-        if (preg_match_all('/\b(?:Act|Regulations?|Standard|Code of Practice)\s+\d{4}\b/', $text, $m)
-                && empty($questions[count($questions) - 1]['basis'] ?? null)) {
+        if (
+            preg_match_all('/\b(?:Act|Regulations?|Standard|Code of Practice)\s+\d{4}\b/', $text, $m)
+                && empty($questions[count($questions) - 1]['basis'] ?? null)
+        ) {
             $questions[] = [
                 'question' => 'Which source did you use for the legal requirement you mentioned?',
                 'basis'    => 'legal requirement referred to',
@@ -876,9 +881,11 @@ class authenticity {
             }
             // Template language, in case a declaration is written in the first person -
             // which it is: "I declare that this assessment is my own work".
-            if (preg_match('/\b(?:declare|declaration|assessment task|cover sheet|student id|'
+            if (
+                preg_match('/\b(?:declare|declaration|assessment task|cover sheet|student id|'
                     . 'reasonably adjust|registered training organisation|plagiarism and cheating|'
-                    . 'not yet satisfactory|instructions to the student)\b/i', $sentence)) {
+                    . 'not yet satisfactory|instructions to the student)\b/i', $sentence)
+            ) {
                 continue;
             }
             if (strlen($sentence) > strlen($longest)) {

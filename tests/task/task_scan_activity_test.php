@@ -18,7 +18,7 @@ namespace plagiarism_docguard\task;
 
 defined('MOODLE_INTERNAL') || die();
 
-require_once(__DIR__ . '/fixtures/docguard_test_helper.php');
+require_once(__DIR__ . '/../fixtures/docguard_test_helper.php');
 
 /**
  * Integration tests for the adhoc "Scan & Analyse Unprocessed Submissions" task.
@@ -63,14 +63,14 @@ final class task_scan_activity_test extends \advanced_testcase {
                 (int)$act['cm']->id,
                 (int)$act['context']->id,
                 (int)$user->id
-                )
+            )
         );
         $this->assertFalse(
             scan_activity::queue_for_cm(
                 (int)$act['cm']->id,
                 (int)$act['context']->id,
                 (int)$user->id
-                )
+            )
         );
         $this->assertCount(1, \core\task\manager::get_adhoc_tasks(scan_activity::class));
 
@@ -81,7 +81,7 @@ final class task_scan_activity_test extends \advanced_testcase {
                 (int)$other['cm']->id,
                 (int)$other['context']->id,
                 (int)$user->id
-                )
+            )
         );
         $this->assertCount(2, \core\task\manager::get_adhoc_tasks(scan_activity::class));
     }

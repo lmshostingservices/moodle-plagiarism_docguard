@@ -206,12 +206,12 @@ $dgrep  = '<span style="color:#1e3a8a;font-weight:600;">'
         . s(get_string('docreadingreported', 'plagiarism_docguard')) . '</span>';
 
 $dgrows = [
-    ['docreadingrowpdf',       $dgyes],
-    ['docreadingrowdocx',      $dgyes],
-    ['docreadingrowscanpdf',   $dgocr ? $dgyes : $dgneed],
-    ['docreadingrowimage',     $dgocr ? $dgyes : $dgneed],
+    ['docreadingrowpdf', $dgyes],
+    ['docreadingrowdocx', $dgyes],
+    ['docreadingrowscanpdf', $dgocr ? $dgyes : $dgneed],
+    ['docreadingrowimage', $dgocr ? $dgyes : $dgneed],
     ['docreadingrowprotected', $dgrep],
-    ['docreadingrowdoc',       $dgrep],
+    ['docreadingrowdoc', $dgrep],
 ];
 $dgtable = '<div style="padding:0.85rem 1.1rem;border-top:1px solid #d1d5db;">'
     . '<strong style="display:block;margin-bottom:0.5rem;color:#111827;">'
@@ -293,9 +293,9 @@ $row = function ($labelkey, $field) {
         'td',
         html_writer::tag('strong', get_string($labelkey, 'plagiarism_docguard'))
             . html_writer::tag(
-            'div',
-            get_string($labelkey . '_desc', 'plagiarism_docguard'),
-            ['style' => 'font-size:0.85em;color:#666;']
+                'div',
+                get_string($labelkey . '_desc', 'plagiarism_docguard'),
+                ['style' => 'font-size:0.85em;color:#666;']
             ),
         ['style' => 'padding:0.6rem 1rem 0.6rem 0;width:45%;']
     );

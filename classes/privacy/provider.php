@@ -334,13 +334,14 @@ class provider implements core_userlist_provider, metadata_provider, plugin_prov
                             'risklevel'      => $sec->risklevel,
                             'extracted_text' => $sec->section_text,
                             ];
-                            }, $sections)
+                        }, $sections)
                     ),
                 ];
             }
             writer::with_context(
-                $context)->export_data(
-                    [get_string('pluginname', 'plagiarism_docguard')],
+                $context
+            )->export_data(
+                [get_string('pluginname', 'plagiarism_docguard')],
                 (object)['submissions' => $export]
             );
         }

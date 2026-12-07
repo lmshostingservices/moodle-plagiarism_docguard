@@ -18,7 +18,7 @@ namespace plagiarism_docguard\task;
 
 defined('MOODLE_INTERNAL') || die();
 
-require_once(__DIR__ . '/fixtures/docguard_test_helper.php');
+require_once(__DIR__ . '/../fixtures/docguard_test_helper.php');
 
 /**
  * Integration tests for the hourly process_pending scheduled task.
@@ -137,7 +137,7 @@ final class task_process_pending_test extends \advanced_testcase {
             $DB->count_records(
                 'plagiarism_docguard_sec',
                 ['subid' => $stale['subid']]
-                )
+            )
         );
     }
 
@@ -607,7 +607,7 @@ final class task_process_pending_test extends \advanced_testcase {
             $DB->count_records(
                 'plagiarism_docguard_sub',
                 ['userid' => $backfilled->id]
-                )
+            )
         );
     }
 

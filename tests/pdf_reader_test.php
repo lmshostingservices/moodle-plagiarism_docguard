@@ -42,7 +42,6 @@ require_once(__DIR__ . '/fixtures/docguard_pdf_fixture.php');
  * @covers     \plagiarism_docguard\extractor
  */
 final class pdf_reader_test extends \advanced_testcase {
-
     /**
      * The glyph order of a subset font, as a producer builds it: codes from 1 upwards in
      * order of first use.
@@ -166,7 +165,7 @@ final class pdf_reader_test extends \advanced_testcase {
 
         $lengthoverride = null;
         if (!empty($options['indirectlength'])) {
-            // "/Length 42 0 R". LibreOffice writes content-stream lengths this way.
+            // An indirect "/Length 42 0 R". LibreOffice writes content-stream lengths this way.
             //
             // The object number must have TWO OR MORE DIGITS, and that is not a detail.
             // The defect being pinned down is a regex backtracking into its own guard: on
@@ -225,8 +224,8 @@ final class pdf_reader_test extends \advanced_testcase {
      * The content stream: the heading in F1, then the body in F2 on the next line.
      *
      * @param string $text The body text to draw.
-     * @param array<int, string> $map The body font's code map.
-     * @param array<int, string> $headmap The heading font's code map.
+     * @param array $map The body font's code map.
+     * @param array $headmap The heading font's code map.
      * @param int $codebytes Bytes per character code.
      * @param int $fontsize The Tf size.
      * @param array $options Honours 'perglyph' and 'eolbeforeendstream'.

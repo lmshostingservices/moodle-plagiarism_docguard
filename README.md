@@ -17,6 +17,16 @@
 
 ---
 
+## Summary
+
+DocGuard reviews Word and PDF assignment submissions for authenticity concerns and for copying between students in
+the same activity, and reports the evidence to the trainer for follow-up.
+
+## Description
+
+DocGuard is a Moodle plagiarism plugin for assignments. The sections below explain what it checks, what it stores,
+how it is licensed and how to configure it.
+
 ## What It Does
 
 DocGuard compares **every submission in an activity against every other submission** and

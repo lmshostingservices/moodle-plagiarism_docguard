@@ -544,8 +544,11 @@ final class extractor_test extends \advanced_testcase {
         $xxe = $build('<?xml version="1.0"?><!DOCTYPE d [<!ENTITY xxe SYSTEM "file://' . $secret . '">]>'
             . '<w:document ' . $ns . '><w:p>LEAK:&xxe;</w:p></w:document>');
         $out = (string)$extract->invoke(null, $xxe);
-        $this->assertStringNotContainsString('TOPSECRETCANARY', $out,
-            'XXE: a local file was read into the extracted text.');
+        $this->assertStringNotContainsString(
+            'TOPSECRETCANARY',
+            $out,
+            'XXE: a local file was read into the extracted text.'
+        );
 
         // Entity expansion must not blow up. Ten levels of ten is 10^10 characters if expanded.
         $entities = '<!ENTITY a0 "DOS">';
@@ -567,17 +570,28 @@ final class extractor_test extends \advanced_testcase {
             explode("\n", $src),
             fn($l) => !preg_match('~^\s*(\*|//|/\*)~', $l)
         ));
-        $this->assertStringContainsString('LIBXML_NONET', $code,
-            'loadXML() must forbid network access on student-supplied XML.');
-        $this->assertStringNotContainsString('LIBXML_NOENT', $code,
-            'LIBXML_NOENT turns on entity substitution, which is XXE and billion-laughs.');
-        $this->assertStringNotContainsString('LIBXML_DTDLOAD', $code,
-            'LIBXML_DTDLOAD fetches external DTDs.');
+        $this->assertStringContainsString(
+            'LIBXML_NONET',
+            $code,
+            'loadXML() must forbid network access on student-supplied XML.'
+        );
+        $this->assertStringNotContainsString(
+            'LIBXML_NOENT',
+            $code,
+            'LIBXML_NOENT turns on entity substitution, which is XXE and billion-laughs.'
+        );
+        $this->assertStringNotContainsString(
+            'LIBXML_DTDLOAD',
+            $code,
+            'LIBXML_DTDLOAD fetches external DTDs.'
+        );
 
         // A normal document must still extract, or this hardening broke the product.
         $ok = $build('<?xml version="1.0"?><w:document ' . $ns . '>'
             . '<w:p>The worker must report the hazard to the supervisor.</w:p></w:document>');
-        $this->assertStringContainsString('report the hazard',
-            (string)$extract->invoke(null, $ok));
+        $this->assertStringContainsString(
+            'report the hazard',
+            (string)$extract->invoke(null, $ok)
+        );
     }
 }

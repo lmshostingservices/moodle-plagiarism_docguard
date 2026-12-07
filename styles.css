@@ -1,3 +1,6 @@
+/* Rules that must win over theme styles are prefixed with ":root:not(#docguard-theme-proof)". The :not() of an
+ * id that never exists always matches and lifts the rule to id-level specificity, so no !important is needed. */
+
 /* This file is part of Moodle - http://moodle.org/
  *
  * Moodle is free software: you can redistribute it and/or modify
@@ -55,7 +58,7 @@
     width: 300px;
     white-space: normal;
     pointer-events: none;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 .docguard-badge[data-dg-tip]:hover::before {
     content: '';
@@ -111,24 +114,56 @@
     display: inline-block;
     flex-shrink: 0;
 }
-.docguard-dot-low    { background: #2e7d32; }
-.docguard-dot-medium { background: #e65100; }
-.docguard-dot-high   { background: #b71c1c; }
-.docguard-dot-pending { background: #9ca3af; }
-.docguard-dot-error  { background: #7c3aed; }
+.docguard-dot-low {
+    background: #2e7d32;
+}
+.docguard-dot-medium {
+    background: #e65100;
+}
+.docguard-dot-high {
+    background: #b71c1c;
+}
+.docguard-dot-pending {
+    background: #9ca3af;
+}
+.docguard-dot-error {
+    background: #7c3aed;
+}
 
 /* Report page */
 .docguard-report-header {
     background: #1e3a5f;
-    color: #fff !important;
     padding: 1.5rem 2rem;
     border-radius: 8px;
     margin-bottom: 1.5rem;
 }
-.docguard-report-header h2 { margin: 0 0 0.25rem; font-size: 1.4rem; color: #fff !important; }
-.docguard-report-header p  { margin: 0; opacity: 0.8; font-size: 0.9rem; color: #fff !important; }
-.docguard-report-header a  { color: #fff !important; }
-.docguard-report-header *  { color: #fff !important; }
+
+:root:not(#docguard-theme-proof) .docguard-report-header {
+    color: #fff;
+}
+.docguard-report-header h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.4rem;
+}
+
+:root:not(#docguard-theme-proof) .docguard-report-header h2 {
+    color: #fff;
+}
+.docguard-report-header p {
+    margin: 0;
+    opacity: 0.8;
+    font-size: 0.9rem;
+}
+
+:root:not(#docguard-theme-proof) .docguard-report-header p {
+    color: #fff;
+}
+:root:not(#docguard-theme-proof) .docguard-report-header a {
+    color: #fff;
+}
+:root:not(#docguard-theme-proof) .docguard-report-header * {
+    color: #fff;
+}
 .docguard-section-card {
     border: 1px solid #e5e7eb;
     border-radius: 6px;
@@ -144,7 +179,9 @@
     border-bottom: 1px solid #e5e7eb;
     font-weight: 600;
 }
-.docguard-section-body { padding: 1rem; }
+.docguard-section-body {
+    padding: 1rem;
+}
 .docguard-signal-table {
     width: 100%;
     border-collapse: collapse;
@@ -163,9 +200,16 @@
     color: #374151;
     vertical-align: top;
 }
-.docguard-signal-table tr:last-child td { border-bottom: none; }
-.docguard-signal-fired   { color: #b71c1c; font-weight: 600; }
-.docguard-signal-silent  { color: #6b7280; }
+.docguard-signal-table tr:last-child td {
+    border-bottom: none;
+}
+.docguard-signal-fired {
+    color: #b71c1c;
+    font-weight: 600;
+}
+.docguard-signal-silent {
+    color: #6b7280;
+}
 .docguard-score-bar-wrap {
     background: #f3f4f6;
     border-radius: 4px;
@@ -179,9 +223,15 @@
     border-radius: 4px;
     display: block;
 }
-.docguard-score-bar-low    { background: #4caf50; }
-.docguard-score-bar-medium { background: #ff9800; }
-.docguard-score-bar-high   { background: #f44336; }
+.docguard-score-bar-low {
+    background: #4caf50;
+}
+.docguard-score-bar-medium {
+    background: #ff9800;
+}
+.docguard-score-bar-high {
+    background: #f44336;
+}
 .docguard-excerpt {
     background: #f9fafb;
     border-left: 3px solid #d1d5db;
