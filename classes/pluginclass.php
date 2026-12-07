@@ -14,6 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+// The class name below is shared with classes/pluginclass_standalone.php on purpose:
+// the spl_autoload_register in lib.php loads exactly one of the two per request, so
+// the declarations never collide at runtime. phpcs reports the duplicate against
+// whichever file it scans second, so the check is switched off in both files.
+// phpcs:disable Generic.Classes.DuplicateClassName.Found
+
 /**
  * DocGuard plagiarism plugin class — Path B (extends plagiarism_plugin).
  *
